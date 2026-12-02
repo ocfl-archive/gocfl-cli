@@ -242,7 +242,7 @@ func initConfig() {
 				cobra.CheckErr(errors.Errorf("cannot convert '%s' to absolute path: %v", persistentFlagConfigFile, err))
 				return
 			}
-			log.Info().Msgf("loading configuration from %s", persistentFlagLogfile)
+			log.Info().Msgf("loading configuration from %s", persistentFlagConfigFile)
 		} else {
 			log.Info().Msg("loading default configuration")
 		}

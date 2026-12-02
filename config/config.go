@@ -170,6 +170,9 @@ func LoadGOCFLConfig(filename string) (*GOCFLConfig, error) {
 		}
 
 	}
+	if filename == "" {
+		return conf, nil
+	}
 	var configData []byte
 	if filename == "internal" {
 		configData, err = fs.ReadFile(internal.InternalFS, "default.toml")

@@ -899,4 +899,27 @@ func TestExtensionConfigValidation(t *testing.T) {
 		err = root.Execute()
 		require.Error(t, err, "validate with --lazy-extension-config=false should fail even if config file has LazyExtensionConfig = true")
 	})
+
+	t.Run("execute with default config (no --config flag)", func(t *testing.T) {
+		tempDir, err := os.MkdirTemp("", "gocfl_test_default_cfg")
+		require.NoError(t, err)
+		defer os.RemoveAll(tempDir)
+
+		ocflPath := filepath.ToSlash(path.Join(tempDir, "ocfl_root"))
+		require.NoError(t, os.MkdirAll(ocflPath, 0755))
+
+		ResetForTest()
+		root := GetRootCmd()
+		root.SetArgs([]string{
+			"init", ocflPath,
+		})
+		require.NoError(t, root.Execute(), "init without --config should succeed using default configuration")
+
+		ResetForTest()
+		root = GetRootCmd()
+		root.SetArgs([]string{
+			"validate", ocflPath,
+		})
+		require.NoError(t, root.Execute(), "validate without --config should succeed using default configuration")
+	})
 }
