@@ -75,7 +75,7 @@ in subfieldcodeDataType  the pattern
   <xsd:simpleType name="leaderDataType" id="leader.st">
     <xsd:restriction base="xsd:string">
       <xsd:whiteSpace value="preserve"/>
-      <xsd:pattern value="[\d ]{5}[\dA-Za-z ]{1}[\dA-Za-z]{1}[\dA-Za-z ]{3}(2| )(2| )[\d ]{5}[\dA-Za-z ]{3}(4500|    )"/>
+      <xsd:pattern value="[\d ]{5}[\dA-Za-z ]{1}[\dA-Za-z]{1}[\dA-Za-z ]{3}[2 ][2 ][\d ]{5}[\dA-Za-z ]{3}(4500| {4})"/>
     </xsd:restriction>
   </xsd:simpleType>
   <xsd:complexType name="controlFieldType" id="controlfield.ct">

@@ -10,7 +10,7 @@ import (
 	"github.com/je4/utils/v2/pkg/checksum"
 	"github.com/ocfl-archive/filesystem/pkg/appendfs"
 	"github.com/ocfl-archive/filesystem/pkg/writefs"
-	defaultextensions_object "github.com/ocfl-archive/gocfl-cli/data/defaultextensions/object"
+	defaultObjectExtensions "github.com/ocfl-archive/gocfl-cli/data/defaultextensions/object"
 	"github.com/ocfl-archive/gocfl-extensions/pkg/extension/ext_NNNN_indexer"
 	"github.com/ocfl-archive/gocfl-extensions/pkg/extension/ext_NNNN_metafile"
 	"github.com/ocfl-archive/gocfl-extensions/pkg/extension/ext_NNNN_migration"
@@ -33,7 +33,7 @@ var addCmd = &cobra.Command{
 // initAdd initializes the gocfl add command
 func initAdd() {
 	addCmd.Flags().StringVarP(&flagObjectID, "object-id", "i", "", "object id to update (required)")
-	addCmd.MarkFlagRequired("object-id")
+	_ = addCmd.MarkFlagRequired("object-id")
 	addCmd.Flags().String("default-object-extensions", "", "folder with initial extension configurations for new OCFL objects")
 	addCmd.Flags().StringP("message", "m", "", "message for new object version (required)")
 	addCmd.Flags().StringP("user-name", "u", "", "user name for new object version (required)")
@@ -116,7 +116,7 @@ func doAdd(cmd *cobra.Command, args []string) error {
 	fmt.Printf("opening '%s'\n", ocflPath)
 	logger.Info().Msgf("opening '%s'", ocflPath)
 
-	var fixityAlgs = []checksum.DigestAlgorithm{}
+	var fixityAlgs []checksum.DigestAlgorithm
 	for _, alg := range conf.Add.Fixity {
 		alg = strings.TrimSpace(strings.ToLower(alg))
 		if alg == "" {
@@ -193,9 +193,11 @@ func doAdd(cmd *cobra.Command, args []string) error {
 		logger.Error().Err(err).Msg("cannot open storage root")
 		return errors.Wrap(err, "cannot open storage root")
 	}
-	defer storageRoot.Close()
+	defer func() {
+		_ = storageRoot.Close()
+	}()
 	if storageRoot.GetDigest() == "" {
-		storageRoot.SetDigest(checksum.DigestAlgorithm(conf.Add.Digest))
+		storageRoot.SetDigest(conf.Add.Digest)
 	} else {
 		if storageRoot.GetDigest() != conf.Add.Digest {
 			logger.Error().Msgf("storageroot already uses digest '%s' not '%s'", storageRoot.GetDigest(), conf.Add.Digest)
@@ -225,7 +227,7 @@ func doAdd(cmd *cobra.Command, args []string) error {
 		conf.Add.User.Address,
 		conf.Add.Message,
 		sourceFS,
-		firstOrSecond(conf.Add.ObjectExtensionFolder == "", (fs.FS)(defaultextensions_object.DefaultObjectExtensionFS), os.DirFS(conf.Add.ObjectExtensionFolder.String())),
+		firstOrSecond(conf.Add.ObjectExtensionFolder == "", (fs.FS)(defaultObjectExtensions.DefaultObjectExtensionFS), os.DirFS(conf.Add.ObjectExtensionFolder.String())),
 		area,
 		areaPaths,
 		false,

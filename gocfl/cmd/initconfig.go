@@ -5,7 +5,6 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
-	"strings"
 
 	"emperror.dev/errors"
 	"github.com/BurntSushi/toml"
@@ -16,17 +15,6 @@ import (
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/util"
 	"github.com/spf13/cobra"
 )
-
-func quoteCmdArg(s string) string {
-	// Einfacher Ansatz für cmd.exe: Anführungszeichen um das Argument,
-	// innere Quotes verdoppeln.
-	s = strings.ReplaceAll(s, `"`, `""`)
-	return `"` + s + `"`
-}
-
-func quoteShellArg(s string) string {
-	return "'" + strings.ReplaceAll(s, "'", `'"'"'`) + "'"
-}
 
 var initConfigCmd = &cobra.Command{
 	Use:     "initconfig [path to config file]",
@@ -135,7 +123,7 @@ func doInitConfig(cmd *cobra.Command, args []string) error {
 			logger.Error().Err(err).Msgf("cannot create extension folder: %s", extensionFolder)
 			return errors.Wrapf(err, "cannot create extension folder: %s", extensionFolder)
 		}
-		extFS, err := writefs.Sub(internal.InternalFS, "extensions")
+		extFS, err := writefs.Sub(internal.FS, "extensions")
 		if err != nil {
 			logger.Error().Err(err).Msg("cannot create subfs for internal:extensions")
 			return errors.Wrap(err, "cannot create subfs for internal:extensions")

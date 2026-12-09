@@ -24,12 +24,16 @@ import (
 func TestAll(t *testing.T) {
 	tempDir, err := os.MkdirTemp("", "gocfl_test_init")
 	require.NoError(t, err, "failed to create temp dir")
-	defer os.RemoveAll(tempDir)
+	defer func() {
+		_ = os.RemoveAll(tempDir)
+	}()
 
 	ocflPath := path.Join(filepath.ToSlash(tempDir), "ocfl_root")
 	_ = os.RemoveAll(ocflPath)
 	_ = os.MkdirAll(ocflPath, 0755)
-	defer os.RemoveAll(ocflPath)
+	defer func() {
+		_ = os.RemoveAll(ocflPath)
+	}()
 
 	t.Run("init", func(t *testing.T) {
 		// Since cmd.Execute() executes the root command, we can try to
@@ -64,7 +68,9 @@ func TestAll(t *testing.T) {
 	sourceDir, err := os.MkdirTemp("", "gocfl_test_source")
 	require.NoError(t, err, "failed to create source dir")
 	sourceDir = filepath.ToSlash(sourceDir)
-	defer os.RemoveAll(sourceDir)
+	defer func() {
+		_ = os.RemoveAll(sourceDir)
+	}()
 
 	testFiles := []string{
 		"file1.txt",
@@ -80,7 +86,7 @@ func TestAll(t *testing.T) {
 		if strings.HasSuffix(f, ".png") {
 			img := image.NewRGBA(image.Rect(0, 0, 640, 480))
 			// Fill with a simple color (e.g., light blue)
-			draw.Draw(img, img.Bounds(), &image.Uniform{color.RGBA{R: 173, G: 216, B: 230, A: 255}}, image.Point{}, draw.Src)
+			draw.Draw(img, img.Bounds(), &image.Uniform{C: color.RGBA{R: 173, G: 216, B: 230, A: 255}}, image.Point{}, draw.Src)
 			f, err := os.Create(fullPath)
 			require.NoError(t, err)
 			err = png.Encode(f, img)
@@ -477,7 +483,9 @@ func TestAll(t *testing.T) {
 	t.Run("validate invalid ocfl structure returns error", func(t *testing.T) {
 		invalidDir, err := os.MkdirTemp("", "gocfl_test_invalid")
 		require.NoError(t, err)
-		defer os.RemoveAll(invalidDir)
+		defer func() {
+			_ = os.RemoveAll(invalidDir)
+		}()
 		invalidDir = filepath.ToSlash(invalidDir)
 
 		// Create an OCFL root and add an object
@@ -547,7 +555,9 @@ func TestAll(t *testing.T) {
 	t.Run("validate corrupted content file returns validation failed error", func(t *testing.T) {
 		corruptedDir, err := os.MkdirTemp("", "gocfl_test_corrupted_content")
 		require.NoError(t, err)
-		defer os.RemoveAll(corruptedDir)
+		defer func() {
+			_ = os.RemoveAll(corruptedDir)
+		}()
 		corruptedDir = filepath.ToSlash(corruptedDir)
 
 		// Create an OCFL root and add an object
@@ -720,7 +730,9 @@ func TestAll(t *testing.T) {
 		// Conflicting flags
 		targetDir, err := os.MkdirTemp("", "gocfl_test_extract_err")
 		require.NoError(t, err)
-		defer os.RemoveAll(targetDir)
+		defer func() {
+			_ = os.RemoveAll(targetDir)
+		}()
 		targetDir = filepath.ToSlash(targetDir)
 
 		ResetForTest()
@@ -783,7 +795,9 @@ func TestAll(t *testing.T) {
 	t.Run("init error cases", func(t *testing.T) {
 		dummyInitDir, err := os.MkdirTemp("", "gocfl_test_init_err")
 		require.NoError(t, err)
-		defer os.RemoveAll(dummyInitDir)
+		defer func() {
+			_ = os.RemoveAll(dummyInitDir)
+		}()
 		dummyInitDir = filepath.ToSlash(dummyInitDir)
 
 		ResetForTest()
@@ -836,7 +850,9 @@ func TestExtensionConfigValidation(t *testing.T) {
 	t.Run("strict validation by default fails and lazy flag passes", func(t *testing.T) {
 		tempDir, err := os.MkdirTemp("", "gocfl_test_lazy")
 		require.NoError(t, err)
-		defer os.RemoveAll(tempDir)
+		defer func() {
+			_ = os.RemoveAll(tempDir)
+		}()
 
 		ocflPath := filepath.ToSlash(path.Join(tempDir, "ocfl_root"))
 		require.NoError(t, os.MkdirAll(ocflPath, 0755))
@@ -903,7 +919,9 @@ func TestExtensionConfigValidation(t *testing.T) {
 	t.Run("execute with default config (no --config flag)", func(t *testing.T) {
 		tempDir, err := os.MkdirTemp("", "gocfl_test_default_cfg")
 		require.NoError(t, err)
-		defer os.RemoveAll(tempDir)
+		defer func() {
+			_ = os.RemoveAll(tempDir)
+		}()
 
 		ocflPath := filepath.ToSlash(path.Join(tempDir, "ocfl_root"))
 		require.NoError(t, os.MkdirAll(ocflPath, 0755))

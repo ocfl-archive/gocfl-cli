@@ -13,12 +13,12 @@ import (
 	"emperror.dev/errors"
 	"github.com/ocfl-archive/filesystem/pkg/writefs"
 	"github.com/ocfl-archive/filesystem/pkg/zipfs"
-	defaultextensions_object "github.com/ocfl-archive/gocfl-cli/data/defaultextensions/object"
-	defaultextensions_storageroot "github.com/ocfl-archive/gocfl-cli/data/defaultextensions/storageroot"
+	defaultObjectExtensions "github.com/ocfl-archive/gocfl-cli/data/defaultextensions/object"
+	defaultStorageRootExtensions "github.com/ocfl-archive/gocfl-cli/data/defaultextensions/storageroot"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/object"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/storageroot"
-	ocfllogger "github.com/ocfl-archive/gocfl/v3/pkg/ocfllogger"
+	"github.com/ocfl-archive/gocfl/v3/pkg/ocfllogger"
 	"github.com/spf13/cobra"
 )
 
@@ -69,7 +69,9 @@ func verifyZipChecksumsAsync(vfs fs.FS, zipPath string, checksums []companionChe
 			errChan <- errors.Wrapf(err, "cannot open zip file '%s'", zipPath)
 			return
 		}
-		defer f.Close()
+		defer func() {
+			_ = f.Close()
+		}()
 
 		var writers []io.Writer
 		hashers := make(map[string]hash.Hash)
@@ -170,7 +172,7 @@ func doValidate(cmd *cobra.Command, args []string) error {
 	}
 
 	// Load extension manager for storage root
-	storageRootExtensionManager, _, err := ocfl.SetupExtensionManager[storageroot.ExtensionManager](extensionParams, firstOrSecond(conf.Init.StorageRootExtensionFolder == "", (fs.FS)(defaultextensions_storageroot.DefaultStorageRootExtensionFS), os.DirFS(conf.Init.StorageRootExtensionFolder.String())), logger)
+	storageRootExtensionManager, _, err := ocfl.SetupExtensionManager[storageroot.ExtensionManager](extensionParams, firstOrSecond(conf.Init.StorageRootExtensionFolder == "", (fs.FS)(defaultStorageRootExtensions.DefaultStorageRootExtensionFS), os.DirFS(conf.Init.StorageRootExtensionFolder.String())), logger)
 	if err != nil {
 		logger.Error().Err(err).Msg("cannot setup storage root extension manager")
 		return errors.Wrap(err, "cannot setup storage root extension manager")
@@ -182,7 +184,7 @@ func doValidate(cmd *cobra.Command, args []string) error {
 	}()
 
 	// Load extension manager for objects
-	objectExtensionManager, _, err := ocfl.SetupExtensionManager[object.ExtensionManager](extensionParams, firstOrSecond(conf.Add.ObjectExtensionFolder == "", (fs.FS)(defaultextensions_object.DefaultObjectExtensionFS), os.DirFS(conf.Add.ObjectExtensionFolder.String())), logger)
+	objectExtensionManager, _, err := ocfl.SetupExtensionManager[object.ExtensionManager](extensionParams, firstOrSecond(conf.Add.ObjectExtensionFolder == "", (fs.FS)(defaultObjectExtensions.DefaultObjectExtensionFS), os.DirFS(conf.Add.ObjectExtensionFolder.String())), logger)
 	if err != nil {
 		logger.Error().Err(err).Msg("cannot setup object extension manager")
 		return errors.Wrap(err, "cannot setup object extension manager")
@@ -239,7 +241,9 @@ func doValidate(cmd *cobra.Command, args []string) error {
 		}
 		return errors.Wrap(err, "cannot load storageroot")
 	}
-	defer sr.Close()
+	defer func() {
+		_ = sr.Close()
+	}()
 	objectID := conf.Validate.ObjectID
 	objectPath := conf.Validate.ObjectPath.String()
 	if objectID != "" && objectPath != "" {
@@ -280,10 +284,14 @@ func doValidate(cmd *cobra.Command, args []string) error {
 					logger.Error().Err(err).Msgf("cannot open object for '%s'", objectPath)
 					validationErr = errors.Wrapf(err, "cannot open object for '%s'", objectPath)
 				} else {
-					defer obj.Close()
+					defer func() {
+						_ = obj.Close()
+					}()
 					// Get checker for the object and execute validation
 					checker := obj.GetValidator()
-					defer checker.Close()
+					defer func() {
+						_ = checker.Close()
+					}()
 					if err := checker.Validate(); err != nil {
 						logger.Error().Err(err).Msgf("ocfl object '%s' not valid", objectPath)
 						validationErr = errors.Wrapf(err, "ocfl object '%s' not valid", objectPath)

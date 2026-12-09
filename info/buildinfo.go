@@ -26,7 +26,9 @@ func init() {
 		case "vcs.revision":
 			VCSRevision = setting.Value
 		case "vcs.time":
-			VCSTime, _ = time.Parse(time.RFC3339, setting.Value)
+			if t, err := time.Parse(time.RFC3339, setting.Value); err == nil {
+				VCSTime = t
+			}
 		}
 	}
 	Version = fmt.Sprintf("%s %s (%s) %s", MainVersion, VCSRevision, VCSTime.Format(time.RFC3339), GoVersion)

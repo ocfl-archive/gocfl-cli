@@ -29,8 +29,8 @@ func initStat() {
 	statCmd.Flags().StringP("object-path", "p", "", "object path to show statistics for")
 	statCmd.Flags().StringP("object-id", "i", "", "object id to show statistics for")
 
-	infos := []string{}
-	for info, _ := range object.StatInfoString {
+	var infos []string
+	for info := range object.StatInfoString {
 		infos = append(infos, info)
 	}
 	statCmd.Flags().String("stat-info", "", fmt.Sprintf("comma separated list of info fields to show [%s]", strings.Join(infos, ",")))
@@ -72,7 +72,7 @@ func doStat(cmd *cobra.Command, args []string) error {
 		return errors.New("do not use object-path AND object-id at the same time")
 	}
 
-	statInfo := []object.StatInfo{}
+	var statInfo []object.StatInfo
 	for _, statInfoString := range conf.Stat.Info {
 		statInfoString = strings.ToLower(strings.TrimSpace(statInfoString))
 		var found bool
@@ -133,7 +133,9 @@ func doStat(cmd *cobra.Command, args []string) error {
 		logger.Error().Err(err).Msg("cannot load storage root")
 		return errors.Wrap(err, "cannot load storage root")
 	}
-	defer storageRoot.Close()
+	defer func() {
+		_ = storageRoot.Close()
+	}()
 
 	if err := storageRoot.Stat(os.Stdout, oPath, oID, statInfo); err != nil {
 		logger.Error().Err(err).Msg("cannot get statistics")

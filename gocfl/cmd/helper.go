@@ -7,8 +7,6 @@ import (
 	"io"
 	"io/fs"
 	"os"
-	"path"
-	"path/filepath"
 	"runtime"
 	"strconv"
 	"strings"
@@ -16,15 +14,8 @@ import (
 
 	"emperror.dev/errors"
 	"github.com/je4/utils/v2/pkg/checksum"
-	"github.com/je4/utils/v2/pkg/keepass2kms"
 	"github.com/ocfl-archive/filesystem/pkg/appendfs"
-	"github.com/ocfl-archive/filesystem/pkg/osfsrw"
-	"github.com/ocfl-archive/filesystem/pkg/s3fsrw"
 	"github.com/ocfl-archive/filesystem/pkg/vfsrw"
-	"github.com/ocfl-archive/filesystem/pkg/writefs"
-	"github.com/ocfl-archive/filesystem/pkg/zipfs"
-	"github.com/ocfl-archive/filesystem/pkg/zipfsrw"
-	"github.com/ocfl-archive/gocfl-cli/config"
 	"github.com/ocfl-archive/gocfl-cli/internal"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/extension"
@@ -36,7 +27,6 @@ import (
 	"github.com/rs/zerolog/pkgerrors"
 	"github.com/shirou/gopsutil/v4/disk"
 	"github.com/spf13/cobra"
-	"github.com/tink-crypto/tink-go/v2/core/registry"
 	ublogger "gitlab.switch.ch/ub-unibas/go-ublogger/v2"
 	"go.ub.unibas.ch/cloud/certloader/v2/pkg/loader"
 )
@@ -93,7 +83,7 @@ func setupVFS(logger ocfllogger.OCFLLogger) (vfsrw.VFSRW, error) {
 	if err := vfsrw.AddLocal(vfs, nil); err != nil {
 		return nil, errors.Wrap(err, "cannot add local VFS")
 	}
-	vfs.AddFS("internal", nil, internal.InternalFS)
+	vfs.AddFS("internal", nil, internal.FS)
 	return vfs, nil
 }
 
@@ -194,123 +184,6 @@ func (t *timer) String() string {
 	return delta.String()
 }
 
-func path2vfs(pathStr string) (string, error) {
-	pathStr = filepath.ToSlash(pathStr)
-	if runtime.GOOS == "windows" {
-		if len(pathStr) > 2 && pathStr[1] == ':' {
-			pathStr = "vfs://" + path.Join(strings.ToLower(pathStr[:1]), pathStr[2:])
-		} else {
-			wd, err := os.Getwd()
-			if err != nil {
-				return "", errors.Wrap(err, "getting working directory")
-			}
-			pathStr = path.Join(filepath.ToSlash(wd), pathStr)
-			pathStr = "vfs://" + path.Join(strings.ToLower(pathStr[:1]), pathStr[2:])
-		}
-	} else {
-		if pathStr[0] != '/' {
-			wd, err := os.Getwd()
-			if err != nil {
-				return "", errors.Wrap(err, "getting working directory")
-			}
-			pathStr = path.Join(wd, pathStr)
-		}
-		pathStr = "vfs://root" + pathStr
-	}
-	return pathStr, nil
-}
-
-// todo: use filesystem VFS
-func initializeFSFactory(zipDigests []checksum.DigestAlgorithm, aesConfig *config.AESConfig, s3Config *config.S3Config, noCompression, readOnly bool, logger ocfllogger.OCFLLogger) (*writefs.Factory, error) {
-	if zipDigests == nil {
-		zipDigests = []checksum.DigestAlgorithm{checksum.DigestSHA512}
-	}
-	if aesConfig == nil {
-		aesConfig = &config.AESConfig{}
-	}
-	if s3Config == nil {
-		s3Config = &config.S3Config{}
-	}
-
-	fsFactory, err := writefs.NewFactory()
-	if err != nil {
-		return nil, errors.Wrap(err, "cannot create filesystem factory")
-	}
-
-	if readOnly {
-		if err := fsFactory.Register(zipfs.NewCreateFSFunc(logger.Logger()), "\\.zip$", writefs.HighFS); err != nil {
-			return nil, errors.Wrap(err, "cannot register zipfs")
-		}
-	} else {
-		// todo: allow different KMS clients
-		if aesConfig.Enable {
-			db, err := keepass2kms.LoadKeePassDBFromFile(string(aesConfig.KeepassFile), string(aesConfig.KeepassKey))
-			if err != nil {
-				return nil, errors.Wrapf(err, "cannot load keepass file '%s'", aesConfig.KeepassFile)
-			}
-
-			entryPath := aesConfig.KeepassEntry.String()
-			prefix := "keepass2://" + filepath.Base(string(aesConfig.KeepassFile)) + "/"
-			if strings.HasPrefix(entryPath, prefix) {
-				entryPath = entryPath[len(prefix):]
-			}
-
-			entry := keepass2kms.GetEntry(db.Content.Root, entryPath, false)
-			if entry == nil {
-				return nil, errors.Errorf("key %s not found in keepass2kms database '%s'", aesConfig.KeepassEntry, aesConfig.KeepassFile)
-			}
-			key := entry.GetPassword()
-			if len(key) != 32 {
-				return nil, errors.Errorf("key %s in keepass2kms database '%s' has wrong length (expected 32, got %d)", aesConfig.KeepassEntry, aesConfig.KeepassFile, len(key))
-			}
-			key = ""
-			_ = key
-
-			client, err := keepass2kms.NewClient(db, filepath.Base(string(aesConfig.KeepassFile)))
-			if err != nil {
-				return nil, errors.Wrap(err, "cannot create keepass2kms client")
-			}
-			registry.RegisterKMSClient(client)
-
-			if err := fsFactory.Register(zipfsrw.NewCreateFSEncryptedChecksumFunc(noCompression, zipDigests, string(aesConfig.KeepassEntry), logger.Logger()), "\\.zip$", writefs.HighFS); err != nil {
-				return nil, errors.Wrap(err, "cannot register FSEncryptedChecksum")
-			}
-		} else {
-			if err := fsFactory.Register(zipfsrw.NewCreateFSChecksumFunc(noCompression, zipDigests, logger.Logger()), "\\.zip$", writefs.HighFS); err != nil {
-				return nil, errors.Wrap(err, "cannot register FSChecksum")
-			}
-		}
-	}
-	if err := fsFactory.Register(osfsrw.NewCreateFSFunc(logger.Logger()), "", writefs.LowFS); err != nil {
-		return nil, errors.Wrap(err, "cannot register osfs")
-	}
-	if s3Config.Endpoint != "" {
-		if err := fsFactory.Register(
-			s3fsrw.NewCreateFSFunc(
-				map[string]*s3fsrw.S3Access{
-					"switch": {
-						string(s3Config.AccessKeyID),
-						string(s3Config.AccessKey),
-						string(s3Config.Endpoint),
-						true,
-					},
-				},
-				s3fsrw.ARNRegexStr,
-				false,
-				nil,
-				"",
-				"",
-				logger.Logger(),
-			),
-			s3fsrw.ARNRegexStr,
-			writefs.MediumFS,
-		); err != nil {
-			return nil, errors.Wrap(err, "cannot register s3fs")
-		}
-	}
-	return fsFactory, nil
-}
-
 func showStatus(logger ocfllogger.OCFLLogger) bool {
 	contextString := ""
 	errs := 0
@@ -369,7 +242,7 @@ func addObjectByPath(
 		if err != nil {
 			return false, errors.Wrapf(err, "cannot load object %s", id)
 		}
-		defer o.Close()
+		defer func() { _ = o.Close() }()
 		// if we update, fixity is taken from last object version
 		f := o.GetInventory().GetFixity()
 		for alg := range f.GetDigestAlgorithms() {
@@ -383,6 +256,7 @@ func addObjectByPath(
 		if err != nil {
 			return false, errors.Wrapf(err, "cannot create object %s", id)
 		}
+		defer func() { _ = o.Close() }()
 	}
 	versionWriter, err := o.StartUpdate(message, userName, userAddress, echo)
 	if err != nil {
@@ -424,7 +298,7 @@ func CreateStorageRoot(ctx context.Context, objectWriteFS appendfs.FS, extension
 func LoadStorageRoot(
 	ctx context.Context,
 	storageRootFS appendfs.FS,
-	extensionFactory extension.Factory[storageroot.ExtensionManager],
+	_ extension.Factory[storageroot.ExtensionManager],
 	logger ocfllogger.OCFLLogger,
 ) (storageroot.StorageRoot, error) {
 	return ocfl.LoadStorageRoot(ctx, storageRootFS, nil, nil, logger)
@@ -433,7 +307,7 @@ func LoadStorageRoot(
 func LoadStorageRootRO(
 	ctx context.Context,
 	storageRootFS fs.FS,
-	extensionFactory extension.Factory[storageroot.ExtensionManager],
+	_ extension.Factory[storageroot.ExtensionManager],
 	logger ocfllogger.OCFLLogger,
 ) (storageroot.StorageRoot, error) {
 	return ocfl.LoadStorageRoot(ctx, storageRootFS, nil, nil, logger)

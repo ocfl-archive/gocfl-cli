@@ -1,9 +1,10 @@
 package display
 
 import (
-	"emperror.dev/errors"
 	"io/fs"
 	"time"
+
+	"emperror.dev/errors"
 )
 
 func NewObjectFileFile(name string, modTime time.Time, fsys *ObjectFS) *ObjectFileFile {
@@ -20,15 +21,15 @@ type ObjectFileFile struct {
 	fsys    *ObjectFS
 }
 
-func (o *ObjectFileFile) ReadDir(n int) ([]fs.DirEntry, error) {
+func (o *ObjectFileFile) ReadDir(_ int) ([]fs.DirEntry, error) {
 	return nil, errors.Wrapf(fs.ErrInvalid, "%s is a file", o.name)
 }
 
-func (o *ObjectFileFile) Seek(offset int64, whence int) (int64, error) {
+func (o *ObjectFileFile) Seek(_ int64, _ int) (int64, error) {
 	return 0, nil
 }
 
-func (o *ObjectFileFile) Read(bytes []byte) (int, error) {
+func (o *ObjectFileFile) Read(_ []byte) (int, error) {
 	return 0, fs.ErrInvalid
 }
 

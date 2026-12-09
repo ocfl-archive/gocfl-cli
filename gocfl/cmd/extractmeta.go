@@ -12,7 +12,7 @@ import (
 	"emperror.dev/errors"
 	"github.com/ocfl-archive/filesystem/pkg/writefs"
 	"github.com/ocfl-archive/filesystem/pkg/zipfs"
-	defaultextensions_object "github.com/ocfl-archive/gocfl-cli/data/defaultextensions/object"
+	defaultObjectExtensions "github.com/ocfl-archive/gocfl-cli/data/defaultextensions/object"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/object"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/storageroot"
@@ -103,7 +103,9 @@ func doExtractMeta(cmd *cobra.Command, args []string) error {
 			logger.Error().Err(err).Msgf("cannot open zip filesystem at '%s'", ocflPath)
 			return errors.Wrapf(err, "cannot open zip filesystem at '%s'", ocflPath)
 		}
-		defer zipFS.Close()
+		defer func() {
+			_ = zipFS.Close()
+		}()
 		ocflFS = zipFS
 	} else {
 		var err error
@@ -126,7 +128,7 @@ func doExtractMeta(cmd *cobra.Command, args []string) error {
 		return errors.Wrap(err, "cannot setup storage root extension manager")
 	}
 
-	objectExtensionManager, _, err := ocfl.SetupExtensionManager[object.ExtensionManager](extensionParams, firstOrSecond(conf.Add.ObjectExtensionFolder == "", (fs.FS)(defaultextensions_object.DefaultObjectExtensionFS), os.DirFS(conf.Add.ObjectExtensionFolder.String())), logger)
+	objectExtensionManager, _, err := ocfl.SetupExtensionManager[object.ExtensionManager](extensionParams, firstOrSecond(conf.Add.ObjectExtensionFolder == "", (fs.FS)(defaultObjectExtensions.DefaultObjectExtensionFS), os.DirFS(conf.Add.ObjectExtensionFolder.String())), logger)
 	if err != nil {
 		logger.Error().Err(err).Msg("cannot setup object extension manager")
 		return errors.Wrap(err, "cannot setup object extension manager")
@@ -143,7 +145,9 @@ func doExtractMeta(cmd *cobra.Command, args []string) error {
 		logger.Error().Err(err).Msg("cannot load storage root")
 		return errors.Wrap(err, "cannot load storage root")
 	}
-	defer sr.Close()
+	defer func() {
+		_ = sr.Close()
+	}()
 	logger.WithVersion(sr.GetOCFLVersion())
 	if oID != "" {
 		var err error
@@ -164,9 +168,13 @@ func doExtractMeta(cmd *cobra.Command, args []string) error {
 		logger.Error().Err(err).Msg("cannot load object")
 		return errors.Wrap(err, "cannot load object")
 	}
-	defer obj.Close()
+	defer func() {
+		_ = obj.Close()
+	}()
 	extractor := obj.GetExtractor()
-	defer extractor.Close()
+	defer func() {
+		_ = extractor.Close()
+	}()
 	metadata, err := extractor.GetMetadata()
 	if err != nil {
 		fmt.Printf("cannot extract metadata from storage root: %v\n", err)

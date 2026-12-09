@@ -1,4 +1,4 @@
-// Package filebuffer is a package implementing a few file like interfaces
+// Package display is a package implementing a few file like interfaces
 // backed by a byte buffer.
 // Implemented interfaces:
 //
@@ -7,7 +7,7 @@
 // * Writer
 // * Seeker
 // * Closer
-
+//
 // from https://github.com/mattetti/filebuffer
 package display
 
@@ -20,12 +20,12 @@ import (
 	"time"
 )
 
-// New returns a new populated Buffer
+// NewFileBuffer returns a new populated Buffer
 func NewFileBuffer(name string, b []byte) *Buffer {
 	return &Buffer{name: name, Buff: bytes.NewBuffer(b)}
 }
 
-// NewFromReader is a convenience method that returns a new populated Buffer
+// NewFileBufferFromReader is a convenience method that returns a new populated Buffer
 // whose contents are sourced from a supplied reader by loading it entirely
 // into memory.
 func NewFileBufferFromReader(name string, reader io.Reader) (*Buffer, error) {
@@ -165,7 +165,7 @@ func (f *Buffer) Seek(offset int64, whence int) (idx int64, err error) {
 	case 0:
 		abs = offset
 	case 1:
-		abs = int64(f.Index) + offset
+		abs = f.Index + offset
 	case 2:
 		abs = int64(f.Buff.Len()) + offset
 	default:

@@ -22,7 +22,7 @@ import (
 	"github.com/chromedp/chromedp"
 	"github.com/ocfl-archive/filesystem/pkg/writefs"
 	"github.com/ocfl-archive/filesystem/pkg/zipfs"
-	defaultextensions_object "github.com/ocfl-archive/gocfl-cli/data/defaultextensions/object"
+	defaultObjectExtensions "github.com/ocfl-archive/gocfl-cli/data/defaultextensions/object"
 	"github.com/ocfl-archive/gocfl-cli/data/displaydata"
 	"github.com/ocfl-archive/gocfl-cli/gocfl/cmd/display"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl"
@@ -126,7 +126,9 @@ func doDisplay(cmd *cobra.Command, args []string) error {
 			logger.Error().Err(err).Msgf("cannot open zip filesystem at '%s'", ocflPath)
 			return errors.Wrapf(err, "cannot open zip filesystem at '%s'", ocflPath)
 		}
-		defer zipFS.Close()
+		defer func() {
+			_ = zipFS.Close()
+		}()
 		destFS = zipFS
 	} else {
 		var err error
@@ -161,9 +163,11 @@ func doDisplay(cmd *cobra.Command, args []string) error {
 		logger.Error().Err(err).Msg("cannot load storage root")
 		return errors.Wrap(err, "cannot load storage root")
 	}
-	defer storageRoot.Close()
+	defer func() {
+		_ = storageRoot.Close()
+	}()
 
-	objectExtensionManager, objectExtensionFactory, err := ocfl.SetupExtensionManager[object.ExtensionManager](extensionParams, firstOrSecond(conf.Add.ObjectExtensionFolder == "", (fs.FS)(defaultextensions_object.DefaultObjectExtensionFS), os.DirFS(conf.Add.ObjectExtensionFolder.String())), logger)
+	objectExtensionManager, objectExtensionFactory, err := ocfl.SetupExtensionManager[object.ExtensionManager](extensionParams, firstOrSecond(conf.Add.ObjectExtensionFolder == "", (fs.FS)(defaultObjectExtensions.DefaultObjectExtensionFS), os.DirFS(conf.Add.ObjectExtensionFolder.String())), logger)
 	if err != nil {
 		logger.Error().Err(err).Msg("cannot setup object extension manager")
 		return errors.Wrap(err, "cannot setup object extension manager")
@@ -198,7 +202,9 @@ func doDisplay(cmd *cobra.Command, args []string) error {
 			return
 		}
 	}()
-	defer srv.Shutdown(context.Background())
+	defer func() {
+		_ = srv.Shutdown(context.Background())
+	}()
 	if conf.Display.Report == "" {
 		done := make(chan os.Signal, 1)
 		signal.Notify(done, syscall.SIGINT, syscall.SIGTERM, syscall.SIGKILL)
@@ -234,7 +240,7 @@ func doDisplay(cmd *cobra.Command, args []string) error {
 		for i := 0; i < 50; i++ {
 			resp, err := client.Get(pingURL)
 			if err == nil {
-				resp.Body.Close()
+				_ = resp.Body.Close()
 				if resp.StatusCode == http.StatusOK {
 					break
 				}
@@ -276,7 +282,9 @@ func doDisplay(cmd *cobra.Command, args []string) error {
 			logger.Error().Err(err).Msgf("Fehler beim Erstellen der Ausgabedatei %s", conf.Display.Report.String())
 			return errors.Wrapf(err, "Fehler beim Erstellen der Ausgabedatei %s", conf.Display.Report.String())
 		}
-		defer file.Close()
+		defer func() {
+			_ = file.Close()
+		}()
 		for {
 			data, err := cdp.Call(ctx, target, iop.Read, iop.ReadParams{Handle: pdf.Stream})
 			if err != nil {

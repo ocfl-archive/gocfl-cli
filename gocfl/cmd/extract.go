@@ -12,7 +12,7 @@ import (
 	"github.com/ocfl-archive/filesystem/pkg/appendfs"
 	"github.com/ocfl-archive/filesystem/pkg/writefs"
 	"github.com/ocfl-archive/filesystem/pkg/zipfs"
-	defaultextensions_object "github.com/ocfl-archive/gocfl-cli/data/defaultextensions/object"
+	defaultObjectExtensions "github.com/ocfl-archive/gocfl-cli/data/defaultextensions/object"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl"
 	inventorytypes "github.com/ocfl-archive/gocfl/v3/pkg/ocfl/inventory"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/object"
@@ -95,7 +95,9 @@ func doExtract(cmd *cobra.Command, args []string) error {
 			logger.Error().Err(err).Msgf("cannot open zip filesystem at '%s'", rootPath)
 			return errors.Wrapf(err, "cannot open zip filesystem at '%s'", rootPath)
 		}
-		defer zipFS.Close()
+		defer func() {
+			_ = zipFS.Close()
+		}()
 		ocflFS = zipFS
 	} else {
 		var err error
@@ -129,7 +131,7 @@ func doExtract(cmd *cobra.Command, args []string) error {
 		return errors.Wrap(err, "cannot setup storage root extension manager")
 	}
 
-	objectExtensionManager, _, err := ocfl.SetupExtensionManager[object.ExtensionManager](extensionParams, firstOrSecond(conf.Add.ObjectExtensionFolder == "", (fs.FS)(defaultextensions_object.DefaultObjectExtensionFS), os.DirFS(conf.Add.ObjectExtensionFolder.String())), logger)
+	objectExtensionManager, _, err := ocfl.SetupExtensionManager[object.ExtensionManager](extensionParams, firstOrSecond(conf.Add.ObjectExtensionFolder == "", (fs.FS)(defaultObjectExtensions.DefaultObjectExtensionFS), os.DirFS(conf.Add.ObjectExtensionFolder.String())), logger)
 	if err != nil {
 		logger.Error().Err(err).Msg("cannot setup object extension manager")
 		return errors.Wrap(err, "cannot setup object extension manager")
@@ -146,7 +148,9 @@ func doExtract(cmd *cobra.Command, args []string) error {
 		logger.Error().Err(err).Msg("cannot load storage root")
 		return errors.Wrap(err, "cannot load storage root")
 	}
-	defer sr.Close()
+	defer func() {
+		_ = sr.Close()
+	}()
 
 	dirs, err := fs.ReadDir(destFS, ".")
 	if err != nil {
@@ -176,7 +180,7 @@ func doExtract(cmd *cobra.Command, args []string) error {
 		return errors.Errorf("filesystem for '%s' is not writeable", destPath)
 	}
 
-	var objFS fs.FS = ocflFS
+	var objFS = ocflFS
 	if conf.Extract.ObjectPath.String() != "" {
 		objFS, err = writefs.Sub(sr.GetReadFS(), conf.Extract.ObjectPath.String())
 		if err != nil {
@@ -191,9 +195,13 @@ func doExtract(cmd *cobra.Command, args []string) error {
 		logger.Error().Err(err).Msg("cannot load object")
 		return errors.Wrap(err, "cannot load object")
 	}
-	defer obj.Close()
+	defer func() {
+		_ = obj.Close()
+	}()
 	extractor := obj.GetExtractor()
-	defer extractor.Close()
+	defer func() {
+		_ = extractor.Close()
+	}()
 	if err := extractor.
 		WithDestFS(destAppendFS).
 		Extract(

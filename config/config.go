@@ -175,7 +175,7 @@ func LoadGOCFLConfig(filename string) (*GOCFLConfig, error) {
 	}
 	var configData []byte
 	if filename == "internal" {
-		configData, err = fs.ReadFile(internal.InternalFS, "default.toml")
+		configData, err = fs.ReadFile(internal.FS, "default.toml")
 	} else {
 		filename, err = util.Fullpath(filename)
 		if err != nil {
@@ -186,10 +186,9 @@ func LoadGOCFLConfig(filename string) (*GOCFLConfig, error) {
 	if err != nil {
 		log.Error().Msgf("error reading configuration file %s", filename)
 		return nil, errors.Wrapf(err, "error reading configuration file %s", filename)
-	} else {
-		if _, err := toml.Decode(string(configData), conf); err != nil {
-			return nil, errors.Wrapf(err, "error decoding configuration file %s", filename)
-		}
+	}
+	if _, err := toml.Decode(string(configData), conf); err != nil {
+		return nil, errors.Wrapf(err, "error decoding configuration file %s", filename)
 	}
 	/*
 		if conf.Indexer.Optimize {

@@ -17,8 +17,8 @@ import (
 	"github.com/ocfl-archive/filesystem/pkg/writefs"
 	"github.com/ocfl-archive/filesystem/pkg/zipfsw"
 	"github.com/ocfl-archive/filesystem/pkg/zipfswenc"
-	defaultextensions_object "github.com/ocfl-archive/gocfl-cli/data/defaultextensions/object"
-	defaultextensions_storageroot "github.com/ocfl-archive/gocfl-cli/data/defaultextensions/storageroot"
+	defaultObjectExtensions "github.com/ocfl-archive/gocfl-cli/data/defaultextensions/object"
+	defaultStorageRootExtensions "github.com/ocfl-archive/gocfl-cli/data/defaultextensions/storageroot"
 	"github.com/ocfl-archive/gocfl-extensions/pkg/extension/ext_NNNN_indexer"
 	"github.com/ocfl-archive/gocfl-extensions/pkg/extension/ext_NNNN_metafile"
 	"github.com/ocfl-archive/gocfl-extensions/pkg/extension/ext_NNNN_migration"
@@ -46,7 +46,7 @@ func initCreate() {
 	createCmd.Flags().String("default-storageroot-extensions", "", "folder with initial extension configurations for new OCFL Storage Root")
 	createCmd.Flags().String("ocfl-version", "1.1", "ocfl version for new storage root")
 	createCmd.Flags().StringVarP(&flagObjectID, "object-id", "i", "", "object id to update (required)")
-	createCmd.MarkFlagRequired("object-id")
+	_ = createCmd.MarkFlagRequired("object-id")
 	createCmd.Flags().String("default-object-extensions", "", "folder with initial extension configurations for new OCFL objects")
 	createCmd.Flags().StringP("message", "m", "", "message for new object version (required)")
 	createCmd.Flags().StringP("user-name", "u", "", "user name for new object version (required)")
@@ -69,7 +69,9 @@ func isEmpty(name string) (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	defer f.Close()
+	defer func() {
+		_ = f.Close()
+	}()
 
 	_, err = f.Readdirnames(1) // Or f.Readdir(1)
 	if err == io.EOF {
@@ -145,7 +147,7 @@ func doCreate(cmd *cobra.Command, args []string) error {
 	fmt.Printf("creating '%s'\n", ocflPath)
 
 	// Collect fixity algorithms from configuration
-	var fixityAlgs = []checksum.DigestAlgorithm{}
+	var fixityAlgs []checksum.DigestAlgorithm
 	for _, alg := range conf.Add.Fixity {
 		alg = strings.TrimSpace(strings.ToLower(alg))
 		if alg == "" {
@@ -324,7 +326,7 @@ func doCreate(cmd *cobra.Command, args []string) error {
 	}
 
 	// Create the OCFL storage root
-	extensionFS := firstOrSecond(conf.Init.StorageRootExtensionFolder == "", (fs.FS)(defaultextensions_storageroot.DefaultStorageRootExtensionFS), os.DirFS(conf.Init.StorageRootExtensionFolder.String()))
+	extensionFS := firstOrSecond(conf.Init.StorageRootExtensionFolder == "", (fs.FS)(defaultStorageRootExtensions.DefaultStorageRootExtensionFS), os.DirFS(conf.Init.StorageRootExtensionFolder.String()))
 	storageRoot, err := CreateStorageRoot(
 		ctx,
 		destFS,
@@ -337,7 +339,9 @@ func doCreate(cmd *cobra.Command, args []string) error {
 	if err != nil {
 		return errors.Wrap(err, "cannot create new storage root")
 	}
-	defer storageRoot.Close()
+	defer func() {
+		_ = storageRoot.Close()
+	}()
 
 	// Determine folder path for the new object based on its ID
 	objPath, err := storageRoot.IdToFolder(flagObjectID)
@@ -358,7 +362,7 @@ func doCreate(cmd *cobra.Command, args []string) error {
 	}()
 
 	// Initialize the OCFL object
-	objectExtensionFS := firstOrSecond(conf.Add.ObjectExtensionFolder == "", (fs.FS)(defaultextensions_object.DefaultObjectExtensionFS), os.DirFS(conf.Add.ObjectExtensionFolder.String()))
+	objectExtensionFS := firstOrSecond(conf.Add.ObjectExtensionFolder == "", (fs.FS)(defaultObjectExtensions.DefaultObjectExtensionFS), os.DirFS(conf.Add.ObjectExtensionFolder.String()))
 	o, err := ocfl.InitObject(ctx, objectFS, objectExtensionFS, storageRoot.GetOCFLVersion(), flagObjectID, storageRoot.GetDigest(), extensionParams, logger)
 	if err != nil {
 		return errors.Wrapf(err, "cannot create object %s", flagObjectID)

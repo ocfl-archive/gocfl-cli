@@ -20,22 +20,14 @@ type ObjectFileDir struct {
 }
 
 func (o *ObjectFileDir) ReadDir(n int) ([]fs.DirEntry, error) {
-	files, err := o.fsys.readDir(o.name, n)
-	if err != nil {
-		return nil, err
-	}
-	entries := make([]fs.DirEntry, 0, len(files))
-	for _, file := range files {
-		entries = append(entries, fs.DirEntry(file))
-	}
-	return entries, nil
+	return o.fsys.readDir(o.name, n)
 }
 
-func (o *ObjectFileDir) Seek(offset int64, whence int) (int64, error) {
+func (o *ObjectFileDir) Seek(_ int64, _ int) (int64, error) {
 	return 0, nil
 }
 
-func (o *ObjectFileDir) Read(bytes []byte) (int, error) {
+func (o *ObjectFileDir) Read(_ []byte) (int, error) {
 	return 0, fs.ErrInvalid
 }
 

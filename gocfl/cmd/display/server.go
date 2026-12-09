@@ -115,7 +115,7 @@ func (s *Server) ListenAndServe(cert, key string) (err error) {
 
 	mt := multitemplate.New()
 
-	var tplfiles []string = []string{
+	var tplfiles = []string{
 		"storageroot.gohtml",
 		"object.gohtml",
 		"manifest.gohtml",
@@ -255,7 +255,9 @@ func (s *Server) downloadExtFile(c *gin.Context) {
 			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 			return
 		}
-		defer s.object.Close()
+		defer func() {
+			_ = s.object.Close()
+		}()
 
 		extractor := s.object.GetExtractor()
 		s.metadata, err = extractor.GetMetadata()
@@ -266,12 +268,16 @@ func (s *Server) downloadExtFile(c *gin.Context) {
 		}
 	}
 	extractor := s.object.GetExtractor()
-	defer extractor.Close()
+	defer func() {
+		_ = extractor.Close()
+	}()
 	fp, size, contentType, err := extractor.GetExtensionFileReader(iop.Extension, iop.Path)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": errors.Wrapf(err, "cannot get file for object %s extension %s path %s", iop.ID, iop.Extension, iop.Path)})
 	}
-	defer fp.Close()
+	defer func() {
+		_ = fp.Close()
+	}()
 	c.DataFromReader(http.StatusOK, size, contentType, fp, map[string]string{})
 }
 
@@ -318,7 +324,9 @@ func (s *Server) download(c *gin.Context) {
 			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 			return
 		}
-		defer s.object.Close()
+		defer func() {
+			_ = s.object.Close()
+		}()
 		extractor := s.object.GetExtractor()
 		s.metadata, err = extractor.GetMetadata()
 		_ = extractor.Close()
@@ -335,13 +343,17 @@ func (s *Server) download(c *gin.Context) {
 	}
 
 	extractor := s.object.GetExtractor()
-	defer extractor.Close()
+	defer func() {
+		_ = extractor.Close()
+	}()
 	fp, size, mimetype, err := extractor.GetFileReader(file.InternalName[0])
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": errors.Wrapf(err, "cannot get file %s for object %s", file.InternalName[0], iop.ID).Error()})
 		return
 	}
-	defer fp.Close()
+	defer func() {
+		_ = fp.Close()
+	}()
 	c.DataFromReader(http.StatusOK, size, mimetype, fp, map[string]string{})
 }
 
@@ -388,7 +400,9 @@ func (s *Server) detail(c *gin.Context) {
 			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 			return
 		}
-		defer s.object.Close()
+		defer func() {
+			_ = s.object.Close()
+		}()
 		extractor := s.object.GetExtractor()
 		s.metadata, err = extractor.GetMetadata()
 		_ = extractor.Close()
@@ -449,15 +463,15 @@ func (s *Server) detail(c *gin.Context) {
 				Name: name,
 			}
 			if extFilesystemVersion != nil {
-				for _, fs := range extFilesystemVersion {
-					if fs.Path == name {
-						efe.ATime = fs.Meta.ATime.Format(time.DateTime)
-						efe.CTime = fs.Meta.CTime.Format(time.DateTime)
-						efe.MTime = fs.Meta.MTime.Format(time.DateTime)
-						efe.Size = humanize.Bytes(uint64(fs.Meta.Size))
-						efe.Attr = fs.Meta.Attr
-						efe.OS = fs.Meta.OS
-						sys, _ := json.Marshal(fs.Meta.SystemStat, jsontext.WithIndent("  "))
+				for _, fsl := range extFilesystemVersion {
+					if fsl.Path == name {
+						efe.ATime = fsl.Meta.ATime.Format(time.DateTime)
+						efe.CTime = fsl.Meta.CTime.Format(time.DateTime)
+						efe.MTime = fsl.Meta.MTime.Format(time.DateTime)
+						efe.Size = humanize.Bytes(fsl.Meta.Size)
+						efe.Attr = fsl.Meta.Attr
+						efe.OS = fsl.Meta.OS
+						sys, _ := json.Marshal(fsl.Meta.SystemStat, jsontext.WithIndent("  "))
 						efe.Sys = string(sys)
 						break
 					}
@@ -596,7 +610,9 @@ func (s *Server) manifest(c *gin.Context) {
 			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 			return
 		}
-		defer s.object.Close()
+		defer func() {
+			_ = s.object.Close()
+		}()
 		extractor := s.object.GetExtractor()
 		s.metadata, err = extractor.GetMetadata()
 		_ = extractor.Close()
@@ -614,9 +630,9 @@ func (s *Server) manifest(c *gin.Context) {
 		Migration map[string]string
 	}
 	var files = map[string]*fEntry{}
-	var filenames = []string{}
+	var filenames []string
 
-	for checksum, file := range s.metadata.Files {
+	for cs, file := range s.metadata.Files {
 		extMigrationAny, _ := file.Extension[ext_NNNN_migration.MigrationName]
 		var extMigration *ext_NNNN_migration.MigrationResult
 		if extMigrationAny != nil {
@@ -630,7 +646,7 @@ func (s *Server) manifest(c *gin.Context) {
 
 		for _, name := range file.InternalName {
 			fe := &fEntry{
-				Checksum:  checksum,
+				Checksum:  cs,
 				Migration: map[string]string{},
 			}
 			if extIndexer != nil {
@@ -701,7 +717,9 @@ func (s *Server) version(c *gin.Context) {
 			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 			return
 		}
-		defer s.object.Close()
+		defer func() {
+			_ = s.object.Close()
+		}()
 		extractor := s.object.GetExtractor()
 		s.metadata, err = extractor.GetMetadata()
 		_ = extractor.Close()
@@ -723,9 +741,9 @@ func (s *Server) version(c *gin.Context) {
 		Migration map[string]string
 	}
 	var files = map[string]*fEntry{}
-	var filenames = []string{}
+	var filenames []string
 
-	for checksum, file := range s.metadata.Files {
+	for cs, file := range s.metadata.Files {
 		extMigrationAny, _ := file.Extension[ext_NNNN_migration.MigrationName]
 		var extMigration *ext_NNNN_migration.MigrationResult
 		if extMigrationAny != nil {
@@ -745,7 +763,7 @@ func (s *Server) version(c *gin.Context) {
 		if vNames, ok := file.VersionName[iop.Version]; ok {
 			for _, name := range vNames {
 				fe := &fEntry{
-					Checksum:  checksum,
+					Checksum:  cs,
 					Migration: map[string]string{},
 				}
 				if extMigration != nil {
@@ -828,7 +846,9 @@ func (s *Server) loadObjectID(c *gin.Context) {
 			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 			return
 		}
-		defer s.object.Close()
+		defer func() {
+			_ = s.object.Close()
+		}()
 		extractor := s.object.GetExtractor()
 		s.metadata, err = extractor.GetMetadata()
 		_ = extractor.Close()
@@ -841,8 +861,8 @@ func (s *Server) loadObjectID(c *gin.Context) {
 }
 
 func (s *Server) displayObjectBrowse(c *gin.Context) {
-	path := c.Param("path")
-	c.FileFromFS(path, s.httpObjectFS)
+	reqPath := c.Param("path")
+	c.FileFromFS(reqPath, s.httpObjectFS)
 
 }
 func (s *Server) loadObjectPath(c *gin.Context) {
@@ -866,7 +886,9 @@ func (s *Server) loadObjectPath(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
-	defer s.object.Close()
+	defer func() {
+		_ = s.object.Close()
+	}()
 	extractor := s.object.GetExtractor()
 	s.metadata, err = extractor.GetMetadata()
 	_ = extractor.Close()
@@ -1020,7 +1042,7 @@ func (s *Server) displayObject(c *gin.Context) {
 	var pronoms = make(map[string]int)
 	for _, v := range s.metadata.Files {
 		numFiles += len(v.InternalName)
-		var fs map[string]any
+		var fsMap map[string]any
 		var idx *indexer.ResultV2
 		var sizeDone bool
 		var fileSize uint64
@@ -1028,9 +1050,9 @@ func (s *Server) displayObject(c *gin.Context) {
 		var pronom string
 
 		if _fs, ok := v.Extension[ext_NNNN_filesystem.FilesystemName]; ok {
-			if fs, ok = _fs.(map[string]any); ok {
-				if fs["size"] != nil {
-					fileSize = fs["size"].(uint64)
+			if fsMap, ok = _fs.(map[string]any); ok {
+				if fsMap["size"] != nil {
+					fileSize = fsMap["size"].(uint64)
 					sizeDone = true
 				}
 			}
@@ -1196,7 +1218,9 @@ func (s *Server) loadObjectBrowser(c *gin.Context) {
 			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 			return
 		}
-		defer s.object.Close()
+		defer func() {
+			_ = s.object.Close()
+		}()
 		extractor := s.object.GetExtractor()
 		s.metadata, err = extractor.GetMetadata()
 		_ = extractor.Close()
@@ -1239,7 +1263,7 @@ func (s *Server) report(c *gin.Context) {
 		return
 	}
 	full := c.DefaultQuery("full", "none") != "none"
-	not_polyfilled := c.DefaultQuery("polyfilled", "none") == "false"
+	notPolyfilled := c.DefaultQuery("polyfilled", "none") == "false"
 
 	if (s.object != nil && s.object.GetID() == iop.ID) || (s.metadata != nil && s.metadata.ID == iop.ID) {
 		if s.metadata == nil && s.object != nil {
@@ -1267,7 +1291,9 @@ func (s *Server) report(c *gin.Context) {
 			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 			return
 		}
-		defer s.object.Close()
+		defer func() {
+			_ = s.object.Close()
+		}()
 		extractor := s.object.GetExtractor()
 		s.metadata, err = extractor.GetMetadata()
 		_ = extractor.Close()
@@ -1314,7 +1340,7 @@ func (s *Server) report(c *gin.Context) {
 		numFiles += len(v.InternalName)
 		_fs, _ := v.Extension[ext_NNNN_filesystem.FilesystemName]
 		_idx, _ := v.Extension[ext_NNNN_indexer.IndexerName]
-		var fs map[string]any
+		var fsMap map[string]any
 		var idx *indexer.ResultV2
 		var ok bool
 		var sizeDone bool
@@ -1324,9 +1350,9 @@ func (s *Server) report(c *gin.Context) {
 		var pronom string
 
 		if _fs != nil {
-			if fs, ok = _fs.(map[string]any); ok {
-				if fs["size"] != nil {
-					fileSize = fs["size"].(uint64)
+			if fsMap, ok = _fs.(map[string]any); ok {
+				if fsMap["size"] != nil {
+					fileSize = fsMap["size"].(uint64)
 					sizeDone = true
 				}
 			}
@@ -1509,12 +1535,12 @@ func (s *Server) report(c *gin.Context) {
 			}
 		} else {
 			area := "content"
-			path := metafileCfg.StorageName
+			storagePath := metafileCfg.StorageName
 			if metafileCfg.StorageType == "area" {
 				area = metafileCfg.StorageName
-				path = ""
+				storagePath = ""
 			}
-			fname := filepath.ToSlash(filepath.Join(path, metafileCfg.MetaName))
+			fname := filepath.ToSlash(filepath.Join(storagePath, metafileCfg.MetaName))
 			mPath, err := extManager.BuildObjectManifestPath(fname, area)
 			if err != nil {
 				c.JSON(http.StatusInternalServerError, gin.H{"error": errors.Wrapf(err, "cannot map %s:%s", area, fname).Error()})
@@ -1522,7 +1548,7 @@ func (s *Server) report(c *gin.Context) {
 			}
 
 			// search for info file
-			for ver, _ := range s.metadata.Versions {
+			for ver := range s.metadata.Versions {
 				fullpath := filepath.ToSlash(filepath.Join(ver, "content", mPath))
 				jsonData, err := fs.ReadFile(s.objectFS, fullpath)
 				if err == nil && len(jsonData) > 0 {
@@ -1538,7 +1564,7 @@ func (s *Server) report(c *gin.Context) {
 		}
 	}
 
-	var filenames = []string{}
+	var filenames []string
 
 	type edge struct {
 		indent   uint
@@ -1619,7 +1645,7 @@ func (s *Server) report(c *gin.Context) {
 		}
 	}
 
-	var flatTree = []*flatEdge{}
+	var flatTree []*flatEdge
 	var flattenTree func(e *edge)
 	flattenTree = func(e *edge) {
 		if strings.TrimSpace(e.name) != "" {
@@ -1685,7 +1711,7 @@ func (s *Server) report(c *gin.Context) {
 		"avLength":        fmtDuration(time.Duration(int64(videoSecs) * int64(time.Second))),
 		"tree":            flatTree,
 		"full":            full,
-		"polyfilled":      !not_polyfilled,
+		"polyfilled":      !notPolyfilled,
 	}
 
 	c.HTML(http.StatusOK, "report.gohtml", gin.H(params))

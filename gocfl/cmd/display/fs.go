@@ -13,13 +13,6 @@ import (
 	"golang.org/x/exp/slices"
 )
 
-type FSType uint8
-
-const (
-	FSTypeStage FSType = iota
-	FSTypeManifest
-)
-
 const (
 	StateDir    = "state"
 	ManifestDir = "manifest"
@@ -98,22 +91,22 @@ func (o *ObjectFS) openState(name string) (fs.File, error) {
 			versionStr = parts[0]
 		}
 	*/
-	path := parts[1]
+	filePath := parts[1]
 	versions := o.inventory.GetVersions()
 	version := versions.GetVersion(versionNumber)
 	if version == nil {
 		return nil, errors.Wrapf(fs.ErrNotExist, "invalid version: %s", version)
 	}
 	for cs, paths := range version.GetState().Iterate() {
-		if !slices.Contains(paths, path) {
+		if !slices.Contains(paths, filePath) {
 			continue
 		}
 		realpaths, err := o.manifest.GetFiles(cs)
 		if err != nil {
-			return nil, errors.Wrapf(errors.Combine(fs.ErrNotExist, err), "unknown checksum %s for version %s and path %s", cs, versionNumber.String(), path)
+			return nil, errors.Wrapf(errors.Combine(fs.ErrNotExist, err), "unknown checksum %s for version %s and path %s", cs, versionNumber.String(), filePath)
 		}
 		if len(realpaths) == 0 {
-			return nil, errors.Wrapf(fs.ErrNotExist, "no files found for checksum %s for version %s and path %s", cs, versionNumber.String(), path)
+			return nil, errors.Wrapf(fs.ErrNotExist, "no files found for checksum %s for version %s and path %s", cs, versionNumber.String(), filePath)
 		}
 		fsys := o.objectFS
 		return fsys.Open(realpaths[0])
@@ -133,22 +126,22 @@ func (o *ObjectFS) statState(name string) (fs.FileInfo, error) {
 			versionStr = parts[0]
 		}
 	*/
-	path := parts[1]
+	filePath := parts[1]
 	versions := o.inventory.GetVersions()
 	version := versions.GetVersion(versionNumber)
 	if version == nil {
 		return nil, errors.Wrapf(fs.ErrNotExist, "invalid version: %s", version)
 	}
 	for cs, paths := range version.GetState().Iterate() {
-		if !slices.Contains(paths, path) {
+		if !slices.Contains(paths, filePath) {
 			continue
 		}
 		realpaths, err := o.manifest.GetFiles(cs)
 		if err != nil {
-			return nil, errors.Wrapf(errors.Combine(fs.ErrNotExist, err), "unknown checksum %s for version %s and path %s", cs, versionNumber, path)
+			return nil, errors.Wrapf(errors.Combine(fs.ErrNotExist, err), "unknown checksum %s for version %s and path %s", cs, versionNumber, filePath)
 		}
 		if len(realpaths) == 0 {
-			return nil, errors.Wrapf(fs.ErrNotExist, "no files found for checksum %s for version %s and path %s", cs, versionNumber, path)
+			return nil, errors.Wrapf(fs.ErrNotExist, "no files found for checksum %s for version %s and path %s", cs, versionNumber, filePath)
 		}
 		fsys := o.objectFS
 		return fs.Stat(fsys, realpaths[0])
@@ -180,22 +173,22 @@ func (o *ObjectFS) readDirState(name string, num int) (files []fs.DirEntry, err 
 			versionNumber = parts[0]
 		}
 	*/
-	path := ""
+	filePath := ""
 	if len(parts) > 1 {
-		path = parts[1]
+		filePath = parts[1]
 	}
 	versions := o.inventory.GetVersions()
 	version := versions.GetVersion(versionNumber)
 	if version == nil {
 		return nil, errors.Wrapf(fs.ErrNotExist, "invalid version: %s", version)
 	}
-	var entries = []fs.DirEntry{}
+	var entries []fs.DirEntry
 	var found bool
 	for _, paths := range version.GetState().Iterate() {
 		for _, p := range paths {
-			if strings.HasPrefix(p, path) {
-				sub := strings.TrimPrefix(p, path)
-				if sub != "" && sub[0] != '/' && path != "" {
+			if strings.HasPrefix(p, filePath) {
+				sub := strings.TrimPrefix(p, filePath)
+				if sub != "" && sub[0] != '/' && filePath != "" {
 					continue
 				}
 				if sub == "" {
@@ -297,8 +290,8 @@ func (o *ObjectFS) openData(name string) (fs.File, error) {
 		if !slices.Contains(realpaths, name) {
 			continue
 		}
-		fs := o.objectFS
-		return fs.Open(realpaths[0])
+		fsys := o.objectFS
+		return fsys.Open(realpaths[0])
 	}
 	return nil, errors.Wrapf(fs.ErrNotExist, "unknown file %s", name)
 }
@@ -318,7 +311,7 @@ func (o *ObjectFS) readDirData(name string, num int) (files []fs.DirEntry, err e
 	}
 	files = []fs.DirEntry{}
 	name = strings.TrimSuffix(name, "/")
-	var entries = []fs.DirEntry{}
+	var entries []fs.DirEntry
 	var found bool
 	for _, paths := range o.manifest.Iterate() {
 		for _, p := range paths {

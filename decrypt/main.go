@@ -63,7 +63,9 @@ func main() {
 	if err != nil {
 		emperror.Panic(errors.Errorf("cannot open file '%s': %v", encFile, err))
 	}
-	defer fp.Close()
+	defer func() {
+		_ = fp.Close()
+	}()
 
 	stream, err := streamingaead.New(kh)
 	if err != nil {
@@ -80,7 +82,9 @@ func main() {
 		if err != nil {
 			emperror.Panic(errors.Errorf("cannot create output file '%s': %v", *outputFile, err))
 		}
-		defer outFP.Close()
+		defer func() {
+			_ = outFP.Close()
+		}()
 		out = outFP
 	} else {
 		out = os.Stdout

@@ -5,4 +5,4 @@ import (
 )
 
 //go:embed ocfl_1.1.md
-var OCFL1_1 []byte
+var OCFL11 []byte

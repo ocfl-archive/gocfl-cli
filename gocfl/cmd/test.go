@@ -96,10 +96,14 @@ func doTest(cmd *cobra.Command, args []string) error {
 			if err != nil {
 				return errors.Wrapf(err, "cannot load object '%v'", objFsys)
 			}
-			defer obj.Close()
+			defer func() {
+				_ = obj.Close()
+			}()
 
 			checker := obj.GetValidator()
-			defer checker.Close()
+			defer func() {
+				_ = checker.Close()
+			}()
 			if err := checker.Validate(); err != nil {
 				return errors.Wrapf(err, "cannot check object '%v'", objFsys)
 			}
@@ -125,7 +129,7 @@ func doTest(cmd *cobra.Command, args []string) error {
 			fmt.Printf("\nno errors found\n")
 		}
 		errorList := errorsFromFolder(folderName)
-		errorNotFound := []string{}
+		var errorNotFound []string
 		validationErrors := logger.ValidationErrors()
 		for _, errNo := range errorList {
 			var found = false
