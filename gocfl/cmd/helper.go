@@ -28,7 +28,7 @@ import (
 	"github.com/shirou/gopsutil/v4/disk"
 	"github.com/spf13/cobra"
 	ublogger "gitlab.switch.ch/ub-unibas/go-ublogger/v2"
-	"go.ub.unibas.ch/cloud/certloader/v2/pkg/loader"
+	"go.ub.unibas.ch/cloud/certloader/v3/pkg/loader"
 )
 
 func setupLogger(ctx context.Context, ver version.OCFLVersion) (ocfllogger.OCFLLogger, []io.Closer, error) {
