@@ -1,6 +1,8 @@
 package config
 
 import (
+	"os"
+	"path/filepath"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -14,11 +16,16 @@ func TestLoadGOCFLConfig_Default(t *testing.T) {
 	require.Equal(t, "content", conf.DefaultArea)
 }
 
-func TestLoadGOCFLConfig_Internal(t *testing.T) {
-	conf, err := LoadGOCFLConfig("internal")
+func TestLoadGOCFLConfig_Override(t *testing.T) {
+	tmpDir := t.TempDir()
+	configFile := filepath.Join(tmpDir, "custom.toml")
+	err := os.WriteFile(configFile, []byte(`defaultarea = "custom-area"`), 0644)
+	require.NoError(t, err)
+
+	conf, err := LoadGOCFLConfig(configFile)
 	require.NoError(t, err)
 	require.NotNil(t, conf)
-	require.Equal(t, "content", conf.DefaultArea)
+	require.Equal(t, "custom-area", conf.DefaultArea)
 }
 
 func TestLoadGOCFLConfig_NonExistent(t *testing.T) {

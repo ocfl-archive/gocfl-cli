@@ -294,21 +294,3 @@ func CreateStorageRoot(ctx context.Context, objectWriteFS appendfs.FS, extension
 	}
 	return sr, nil
 }
-
-func LoadStorageRoot(
-	ctx context.Context,
-	storageRootFS appendfs.FS,
-	_ extension.Factory[storageroot.ExtensionManager],
-	logger ocfllogger.OCFLLogger,
-) (storageroot.StorageRoot, error) {
-	return ocfl.LoadStorageRoot(ctx, storageRootFS, nil, nil, logger)
-}
-
-func LoadStorageRootRO(
-	ctx context.Context,
-	storageRootFS fs.FS,
-	_ extension.Factory[storageroot.ExtensionManager],
-	logger ocfllogger.OCFLLogger,
-) (storageroot.StorageRoot, error) {
-	return ocfl.LoadStorageRoot(ctx, storageRootFS, nil, nil, logger)
-}

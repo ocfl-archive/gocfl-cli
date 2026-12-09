@@ -10,7 +10,6 @@ import (
 	"sync"
 
 	"emperror.dev/errors"
-	configutil "github.com/je4/utils/v2/pkg/config"
 	archiveerror "github.com/ocfl-archive/error/pkg/error"
 	"github.com/ocfl-archive/filesystem/pkg/vfsrw"
 	"github.com/ocfl-archive/gocfl-cli/config"
@@ -26,6 +25,7 @@ import (
 	"github.com/rs/zerolog/log"
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
+	"go.ub.unibas.ch/config/pkg/types"
 )
 
 // all possible flags of all modules go here
@@ -61,20 +61,8 @@ var (
 
 var appname = "gocfl"
 
-var miniConfig = configutil.MiniConfig{}
+var miniConfig = types.MiniConfig{}
 var initOnce sync.Once
-
-func GetMiniConfig() configutil.MiniConfig {
-	return miniConfig
-}
-
-func GetVFS() vfsrw.VFSRW {
-	return vfs
-}
-
-func GetLogger() ocfllogger.OCFLLogger {
-	return logger
-}
 
 func resetCmdFlags(cmd *cobra.Command) {
 	cmd.Flags().VisitAll(func(f *pflag.Flag) {
@@ -163,7 +151,7 @@ func getFlagBool(cmd *cobra.Command, flag string) (value bool, ok bool) {
 func initConfig() {
 	initOnce.Do(func() {
 		// load config file
-		if persistentFlagConfigFile != "" && persistentFlagConfigFile != "internal" {
+		if persistentFlagConfigFile != "" {
 			var err error
 			persistentFlagConfigFile, err = util.Fullpath(persistentFlagConfigFile)
 			if err != nil {
@@ -192,16 +180,16 @@ func initConfig() {
 			conf.Log.Level = persistentFlagLoglevel
 		}
 		if persistenFlagS3Endpoint != "" {
-			conf.S3.Endpoint = configutil.EnvString(persistenFlagS3Endpoint)
+			conf.S3.Endpoint = types.EnvString(persistenFlagS3Endpoint)
 		}
 		if persistentFlagS3Region != "" {
-			conf.S3.Region = configutil.EnvString(persistentFlagS3Region)
+			conf.S3.Region = types.EnvString(persistentFlagS3Region)
 		}
 		if persistenFlagS3AccessKeyID != "" {
-			conf.S3.AccessKeyID = configutil.EnvString(persistenFlagS3AccessKeyID)
+			conf.S3.AccessKeyID = types.EnvString(persistenFlagS3AccessKeyID)
 		}
 		if persistenFlagS3SecretAccessKey != "" {
-			conf.S3.AccessKey = configutil.EnvString(persistenFlagS3SecretAccessKey)
+			conf.S3.AccessKey = types.EnvString(persistenFlagS3SecretAccessKey)
 		}
 		//todo: we do not see, whether there's an active false flag at cmd
 		if persistentFlagAutoconfig {

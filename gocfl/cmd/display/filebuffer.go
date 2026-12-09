@@ -25,17 +25,6 @@ func NewFileBuffer(name string, b []byte) *Buffer {
 	return &Buffer{name: name, Buff: bytes.NewBuffer(b)}
 }
 
-// NewFileBufferFromReader is a convenience method that returns a new populated Buffer
-// whose contents are sourced from a supplied reader by loading it entirely
-// into memory.
-func NewFileBufferFromReader(name string, reader io.Reader) (*Buffer, error) {
-	data, err := io.ReadAll(reader)
-	if err != nil {
-		return nil, err
-	}
-	return NewFileBuffer(name, data), nil
-}
-
 // Buffer implements interfaces implemented by files.
 // The main purpose of this type is to have an in memory replacement for a
 // file.

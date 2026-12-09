@@ -8,12 +8,12 @@ import (
 
 	"emperror.dev/errors"
 	"github.com/BurntSushi/toml"
-	configutil "github.com/je4/utils/v2/pkg/config"
 	"github.com/ocfl-archive/filesystem/pkg/writefs"
 	"github.com/ocfl-archive/gocfl-cli/internal"
 	"github.com/ocfl-archive/gocfl-extensions/pkg/extension/ext_NNNN_thumbnail"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/util"
 	"github.com/spf13/cobra"
+	"go.ub.unibas.ch/config/pkg/types"
 )
 
 var initConfigCmd = &cobra.Command{
@@ -110,7 +110,7 @@ func doInitConfig(cmd *cobra.Command, args []string) error {
 	logger.Info().Msgf("TOML File: %s", tomlPath)
 
 	//	scripts := []string{}
-	newMiniConfig := configutil.MiniConfig{
+	newMiniConfig := types.MiniConfig{
 		"log.level":      conf.Log.Level,
 		"add.user":       conf.Add.User,
 		"add.message":    conf.Add.Message,

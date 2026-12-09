@@ -10,7 +10,6 @@ var VCSRevision string
 var VCSTime time.Time
 var MainVersion string
 var GoVersion string
-var BuildInfo string
 var Version string
 
 func init() {
@@ -18,7 +17,6 @@ func init() {
 	if !ok {
 		return
 	}
-	BuildInfo = info.String()
 	MainVersion = info.Main.Version
 	GoVersion = info.GoVersion
 	for _, setting := range info.Settings {

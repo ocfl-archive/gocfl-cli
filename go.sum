@@ -305,6 +305,8 @@ go.ub.unibas.ch/cloud/miniresolverclient v1.0.5 h1:Hx4xZmyfXs+K5pHXtAgjkplsHdpNf
 go.ub.unibas.ch/cloud/miniresolverclient v1.0.5/go.mod h1:WCKhmrJM4bm8+dhJPjUSGsJS0HJO5cyYGnnhB6LyyiE=
 go.ub.unibas.ch/cloud/minivaultclient v1.0.12 h1:7AO+ttBTpyEawX7bsc7z/yWDuVFseh6wTezwKKNHSQI=
 go.ub.unibas.ch/cloud/minivaultclient v1.0.12/go.mod h1:t61XNnyb2uXkrVLGNXXCLEAkkfMkmcO+IIw5CEt1Msg=
+go.ub.unibas.ch/config v0.0.0-20261209124512-ca0393ab809b h1:5be9yhcs57XQXceE1HcsGvPbdyOIIvYlh1/R3UhVdvE=
+go.ub.unibas.ch/config v0.0.0-20261209124512-ca0393ab809b/go.mod h1:rzAAZ8G8IfuSudVrq94vKTHtwsM9KbkCsL8gqDQF9vM=
 go.uber.org/atomic v1.7.0/go.mod h1:fEN4uk6kAWBTFdckzkM89CLk9XfWZrxpCo0nPH17wJc=
 go.uber.org/mock v0.6.0 h1:hyF9dfmbgIX5EfOdasqLsWD6xqpNZlXblLB/Dbnwv3Y=
 go.uber.org/mock v0.6.0/go.mod h1:KiVJ4BqZJaMj4svdfmHM0AUx4NJYO8ZNpPnZn1Z+BBU=

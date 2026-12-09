@@ -35,7 +35,6 @@ func TestCreateZipAESAndDecrypt(t *testing.T) {
 		"create",
 		zipPath,
 		contentDir,
-		"--config", "internal",
 		"--object-id", "id:test-aes-object",
 		"-m", "initial commit",
 		"-u", "Test User",

@@ -136,7 +136,6 @@ func TestROCrateIntegration(t *testing.T) {
 			"create",
 			ocflDir,
 			srcDir,
-			"--config", "internal",
 			"--object-id", objectID,
 			"-m", "Initial ingest with RO-Crate metadata",
 			"-u", "Dr. Jane Doe",
@@ -202,7 +201,6 @@ func TestROCrateIntegration(t *testing.T) {
 		rootCmd.SetArgs([]string{
 			"extractmeta",
 			ocflDir,
-			"--config", "internal",
 			"--object-id", objectID,
 			"--format", "json",
 			"--output", metaOutputFile,
@@ -223,7 +221,6 @@ func TestROCrateIntegration(t *testing.T) {
 		rootCmd.SetArgs([]string{
 			"validate",
 			ocflDir,
-			"--config", "internal",
 			"--log-level", "DEBUG",
 		})
 		require.NoError(t, rootCmd.Execute(), "gocfl validate on storage root must pass")
@@ -234,7 +231,6 @@ func TestROCrateIntegration(t *testing.T) {
 		rootCmd.SetArgs([]string{
 			"stat",
 			ocflDir,
-			"--config", "internal",
 			"--object-id", objectID,
 			"--log-level", "DEBUG",
 		})
@@ -259,7 +255,6 @@ func TestROCrateIntegration(t *testing.T) {
 		rootCmd.SetArgs([]string{
 			"init",
 			ocflDir,
-			"--config", "internal",
 			"--ocfl-version", "1.1",
 			"--log-level", "DEBUG",
 		})
@@ -272,7 +267,6 @@ func TestROCrateIntegration(t *testing.T) {
 			"add",
 			ocflDir,
 			srcDir1,
-			"--config", "internal",
 			"--object-id", objectID1,
 			"-m", "Ingesting first RO-Crate dataset",
 			"-u", "Lead Researcher",
@@ -290,7 +284,6 @@ func TestROCrateIntegration(t *testing.T) {
 			"add",
 			ocflDir,
 			srcDir2,
-			"--config", "internal",
 			"--object-id", objectID2,
 			"-m", "Ingesting second RO-Crate dataset",
 			"-u", "Bioinformatics Team",
@@ -308,7 +301,6 @@ func TestROCrateIntegration(t *testing.T) {
 		rootCmd.SetArgs([]string{
 			"extractmeta",
 			ocflDir,
-			"--config", "internal",
 			"--object-id", objectID1,
 			"--format", "json",
 			"--output", metaOutputFile1,
@@ -322,7 +314,6 @@ func TestROCrateIntegration(t *testing.T) {
 		rootCmd.SetArgs([]string{
 			"extractmeta",
 			ocflDir,
-			"--config", "internal",
 			"--object-id", objectID2,
 			"--format", "json",
 			"--output", metaOutputFile2,
@@ -336,7 +327,6 @@ func TestROCrateIntegration(t *testing.T) {
 		rootCmd.SetArgs([]string{
 			"validate",
 			ocflDir,
-			"--config", "internal",
 			"--log-level", "DEBUG",
 		})
 		require.NoError(t, rootCmd.Execute(), "gocfl validate on multi-object root must pass")
@@ -358,7 +348,6 @@ func TestROCrateIntegration(t *testing.T) {
 			"create",
 			zipPath,
 			srcDir,
-			"--config", "internal",
 			"--object-id", objectID,
 			"-m", "Ingesting RO-Crate into ZIP archive",
 			"-u", "Zip Packager",
@@ -402,7 +391,6 @@ func TestROCrateIntegration(t *testing.T) {
 		rootCmd.SetArgs([]string{
 			"extractmeta",
 			zipPath,
-			"--config", "internal",
 			"--object-id", objectID,
 			"--format", "json",
 			"--output", metaOutputFile,
@@ -416,7 +404,6 @@ func TestROCrateIntegration(t *testing.T) {
 		rootCmd.SetArgs([]string{
 			"validate",
 			zipPath,
-			"--config", "internal",
 			"--log-level", "DEBUG",
 		})
 		require.NoError(t, rootCmd.Execute(), "gocfl validate on ZIP archive must pass")
@@ -438,7 +425,6 @@ func TestROCrateIntegration(t *testing.T) {
 			"create",
 			ocflDir,
 			srcDir,
-			"--config", "internal",
 			"--object-id", objectID,
 			"-m", "Ingesting with RO-Crate disabled",
 			"-u", "Default User",
@@ -468,7 +454,6 @@ func TestROCrateIntegration(t *testing.T) {
 		rootCmd.SetArgs([]string{
 			"validate",
 			ocflDir,
-			"--config", "internal",
 			"--log-level", "DEBUG",
 		})
 		require.NoError(t, rootCmd.Execute(), "gocfl validate must succeed")

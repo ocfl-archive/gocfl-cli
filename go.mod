@@ -134,6 +134,7 @@ require (
 	go.ub.unibas.ch/cloud/minikvstore v1.0.2 // indirect
 	go.ub.unibas.ch/cloud/miniresolverclient v1.0.5 // indirect
 	go.ub.unibas.ch/cloud/minivaultclient v1.0.12 // indirect
+	go.ub.unibas.ch/config v0.0.0-20261209124512-ca0393ab809b // indirect
 	go.uber.org/multierr v1.11.0 // indirect
 	go.yaml.in/yaml/v3 v3.0.6 // indirect
 	golang.org/x/arch v0.33.0 // indirect

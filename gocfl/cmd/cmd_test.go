@@ -47,7 +47,6 @@ func TestAll(t *testing.T) {
 		root.SetArgs([]string{
 			"init", ocflPath,
 			"--log-level", "DEBUG",
-			"--config", "internal",
 		})
 
 		// We need to ensure that we don't write real log files, etc.
@@ -106,7 +105,6 @@ func TestAll(t *testing.T) {
 		root.SetArgs([]string{
 			"add", ocflPath, sourceDir,
 			"--log-level", "DEBUG",
-			"--config", "internal",
 			"--object-id", "test-obj-001",
 			"--message", "initial add",
 			"--user-name", "John Doe",
@@ -146,7 +144,6 @@ func TestAll(t *testing.T) {
 		root.SetArgs([]string{
 			"extractmeta", ocflPath,
 			"--log-level", "DEBUG",
-			"--config", "internal",
 			"--object-id", "test-obj-001",
 			"--output", metaOutputFile,
 			"--format", "human",
@@ -190,7 +187,6 @@ func TestAll(t *testing.T) {
 		root.SetArgs([]string{
 			"update", ocflPath, sourceDir,
 			"--log-level", "DEBUG",
-			"--config", "internal",
 			"--object-id", "test-obj-001",
 			"--message", "update with deletions, renames and duplicates",
 			"--user-name", "Jane Doe",
@@ -207,7 +203,6 @@ func TestAll(t *testing.T) {
 		root.SetArgs([]string{
 			"extractmeta", ocflPath,
 			"--log-level", "DEBUG",
-			"--config", "internal",
 			"--object-id", "test-obj-001",
 			"--output", metaOutputFileV2,
 			"--format", "human",
@@ -236,7 +231,6 @@ func TestAll(t *testing.T) {
 		root.SetArgs([]string{
 			"stat", ocflPath,
 			"--log-level", "DEBUG",
-			"--config", "internal",
 		})
 		require.NoError(t, root.Execute(), "stat dir Execute() failed")
 
@@ -245,7 +239,6 @@ func TestAll(t *testing.T) {
 		root.SetArgs([]string{
 			"stat", ocflPath,
 			"--log-level", "DEBUG",
-			"--config", "internal",
 			"--object-id", "test-obj-001",
 		})
 		require.NoError(t, root.Execute(), "stat dir object Execute() failed")
@@ -258,7 +251,6 @@ func TestAll(t *testing.T) {
 		root.SetArgs([]string{
 			"create", zipPath, sourceDir,
 			"--log-level", "DEBUG",
-			"--config", "internal",
 			"--object-id", "test-obj-zip",
 			"--message", "initial zip add",
 			"--user-name", "John Doe",
@@ -284,7 +276,6 @@ func TestAll(t *testing.T) {
 		root.SetArgs([]string{
 			"validate", zipPath,
 			"--log-level", "DEBUG",
-			"--config", "internal",
 		})
 		require.NoError(t, root.Execute(), "validate zip Execute() failed")
 
@@ -294,7 +285,6 @@ func TestAll(t *testing.T) {
 		root.SetArgs([]string{
 			"stat", zipPath,
 			"--log-level", "DEBUG",
-			"--config", "internal",
 		})
 		require.NoError(t, root.Execute(), "stat zip Execute() failed")
 
@@ -304,7 +294,6 @@ func TestAll(t *testing.T) {
 		root.SetArgs([]string{
 			"stat", zipPath,
 			"--log-level", "DEBUG",
-			"--config", "internal",
 			"--object-id", "test-obj-zip",
 		})
 		require.NoError(t, root.Execute(), "stat zip object Execute() failed")
@@ -317,7 +306,6 @@ func TestAll(t *testing.T) {
 		root.SetArgs([]string{
 			"create", zipPath, sourceDir,
 			"--log-level", "DEBUG",
-			"--config", "internal",
 			"--object-id", "test-obj-zip-sha256",
 			"--digest", "sha256",
 			"--message", "initial zip sha256 add",
@@ -346,7 +334,6 @@ func TestAll(t *testing.T) {
 		root.SetArgs([]string{
 			"validate", zipPath,
 			"--log-level", "DEBUG",
-			"--config", "internal",
 		})
 		require.NoError(t, root.Execute(), "validate zip sha256 Execute() failed")
 	})
@@ -358,7 +345,6 @@ func TestAll(t *testing.T) {
 		root.SetArgs([]string{
 			"create", zipPath, sourceDir,
 			"--log-level", "DEBUG",
-			"--config", "internal",
 			"--object-id", "test-obj-zip-both",
 			"--digest", "sha512",
 			"--message", "initial zip both add",
@@ -381,7 +367,6 @@ func TestAll(t *testing.T) {
 		root.SetArgs([]string{
 			"validate", zipPath,
 			"--log-level", "DEBUG",
-			"--config", "internal",
 		})
 		require.NoError(t, root.Execute(), "validate zip with both checksums Execute() failed")
 	})
@@ -393,7 +378,6 @@ func TestAll(t *testing.T) {
 		root.SetArgs([]string{
 			"create", zipPath, sourceDir,
 			"--log-level", "DEBUG",
-			"--config", "internal",
 			"--object-id", "test-obj-zip-no-cs",
 			"--digest", "sha512",
 			"--message", "initial zip no cs add",
@@ -411,7 +395,6 @@ func TestAll(t *testing.T) {
 		root.SetArgs([]string{
 			"validate", zipPath,
 			"--log-level", "DEBUG",
-			"--config", "internal",
 		})
 		require.NoError(t, root.Execute(), "validate zip without companion checksum Execute() failed")
 	})
@@ -423,7 +406,6 @@ func TestAll(t *testing.T) {
 		root.SetArgs([]string{
 			"create", zipPath, sourceDir,
 			"--log-level", "DEBUG",
-			"--config", "internal",
 			"--object-id", "test-obj-zip-corrupt-cs",
 			"--digest", "sha512",
 			"--message", "initial zip corrupt cs add",
@@ -441,7 +423,6 @@ func TestAll(t *testing.T) {
 		root.SetArgs([]string{
 			"validate", zipPath,
 			"--log-level", "DEBUG",
-			"--config", "internal",
 		})
 		require.Error(t, root.Execute(), "validate zip with corrupt checksum should fail")
 	})
@@ -452,7 +433,6 @@ func TestAll(t *testing.T) {
 		root.SetArgs([]string{
 			"validate", ocflPath,
 			"--log-level", "DEBUG",
-			"--config", "internal",
 		})
 		require.NoError(t, root.Execute(), "validate valid dir failed")
 
@@ -461,7 +441,6 @@ func TestAll(t *testing.T) {
 		root.SetArgs([]string{
 			"validate", ocflPath,
 			"--log-level", "DEBUG",
-			"--config", "internal",
 			"--object-id", "test-obj-001",
 		})
 		require.NoError(t, root.Execute(), "validate valid object failed")
@@ -473,7 +452,6 @@ func TestAll(t *testing.T) {
 		root.SetArgs([]string{
 			"validate", ocflPath,
 			"--log-level", "DEBUG",
-			"--config", "internal",
 			"--object-id", "test-obj-001",
 			"--object-path", "dummy",
 		})
@@ -494,7 +472,6 @@ func TestAll(t *testing.T) {
 		root.SetArgs([]string{
 			"init", invalidDir,
 			"--log-level", "DEBUG",
-			"--config", "internal",
 		})
 		require.NoError(t, root.Execute())
 
@@ -503,7 +480,6 @@ func TestAll(t *testing.T) {
 		root.SetArgs([]string{
 			"add", invalidDir, sourceDir,
 			"--log-level", "DEBUG",
-			"--config", "internal",
 			"--object-id", "test-obj-invalid",
 			"--message", "initial add",
 			"--user-name", "John Doe",
@@ -532,7 +508,6 @@ func TestAll(t *testing.T) {
 		root.SetArgs([]string{
 			"validate", invalidDir,
 			"--log-level", "DEBUG",
-			"--config", "internal",
 			"--object-id", "test-obj-invalid",
 		})
 		require.Error(t, root.Execute(), "validate on corrupted object should return error")
@@ -547,7 +522,6 @@ func TestAll(t *testing.T) {
 		root.SetArgs([]string{
 			"validate", invalidDir,
 			"--log-level", "DEBUG",
-			"--config", "internal",
 		})
 		require.Error(t, root.Execute(), "validate on corrupted storage root should return error")
 	})
@@ -566,7 +540,6 @@ func TestAll(t *testing.T) {
 		root.SetArgs([]string{
 			"init", corruptedDir,
 			"--log-level", "DEBUG",
-			"--config", "internal",
 		})
 		require.NoError(t, root.Execute())
 
@@ -575,7 +548,6 @@ func TestAll(t *testing.T) {
 		root.SetArgs([]string{
 			"add", corruptedDir, sourceDir,
 			"--log-level", "DEBUG",
-			"--config", "internal",
 			"--object-id", "test-obj-tampered",
 			"--message", "initial add",
 			"--user-name", "John Doe",
@@ -604,7 +576,6 @@ func TestAll(t *testing.T) {
 		root.SetArgs([]string{
 			"validate", corruptedDir,
 			"--log-level", "DEBUG",
-			"--config", "internal",
 			"--object-id", "test-obj-tampered",
 		})
 		execErr := root.Execute()
@@ -620,7 +591,6 @@ func TestAll(t *testing.T) {
 		root.SetArgs([]string{
 			"validate", ocflPath,
 			"--log-level", "DEBUG",
-			"--config", "internal",
 		})
 		require.NoError(t, root.Execute(), "validate should preserve preset ObjectID from config")
 
@@ -631,7 +601,6 @@ func TestAll(t *testing.T) {
 		root.SetArgs([]string{
 			"validate", ocflPath,
 			"--log-level", "DEBUG",
-			"--config", "internal",
 			"--object-id", "test-obj-001",
 		})
 		require.NoError(t, root.Execute(), "validate flag should override preset ObjectID from config")
@@ -643,7 +612,6 @@ func TestAll(t *testing.T) {
 		root := GetRootCmd()
 		root.SetArgs([]string{
 			"add", ocflPath, sourceDir,
-			"--config", "internal",
 		})
 		require.Error(t, root.Execute(), "add without required flags should fail")
 
@@ -652,7 +620,6 @@ func TestAll(t *testing.T) {
 		root = GetRootCmd()
 		root.SetArgs([]string{
 			"add", ocflPath, "C:/non_existent_dir_xyz_123",
-			"--config", "internal",
 			"--object-id", "test-obj-new",
 			"--message", "add msg",
 			"--user-name", "John",
@@ -665,7 +632,6 @@ func TestAll(t *testing.T) {
 		root = GetRootCmd()
 		root.SetArgs([]string{
 			"add", ocflPath, sourceDir,
-			"--config", "internal",
 			"--object-id", "test-obj-001",
 			"--message", "add msg",
 			"--user-name", "John",
@@ -680,7 +646,6 @@ func TestAll(t *testing.T) {
 		root := GetRootCmd()
 		root.SetArgs([]string{
 			"update", ocflPath, sourceDir,
-			"--config", "internal",
 			"--object-id", "non-existent-obj-id-999",
 			"--message", "update msg",
 			"--user-name", "John",
@@ -693,7 +658,6 @@ func TestAll(t *testing.T) {
 		root = GetRootCmd()
 		root.SetArgs([]string{
 			"update", ocflPath, sourceDir,
-			"--config", "internal",
 			"--object-id", "test-obj-001",
 			"--message", "update msg",
 			"--user-name", "John",
@@ -709,7 +673,6 @@ func TestAll(t *testing.T) {
 		root := GetRootCmd()
 		root.SetArgs([]string{
 			"stat", ocflPath,
-			"--config", "internal",
 			"--object-id", "test-obj-001",
 			"--object-path", "dummy-path",
 		})
@@ -720,7 +683,6 @@ func TestAll(t *testing.T) {
 		root = GetRootCmd()
 		root.SetArgs([]string{
 			"stat", ocflPath,
-			"--config", "internal",
 			"--stat-info", "invalid_stat_field",
 		})
 		require.Error(t, root.Execute(), "stat with invalid stat-info should fail")
@@ -739,7 +701,6 @@ func TestAll(t *testing.T) {
 		root := GetRootCmd()
 		root.SetArgs([]string{
 			"extract", ocflPath, targetDir,
-			"--config", "internal",
 			"--object-id", "test-obj-001",
 			"--object-path", "dummy-path",
 		})
@@ -753,7 +714,6 @@ func TestAll(t *testing.T) {
 		root = GetRootCmd()
 		root.SetArgs([]string{
 			"extract", ocflPath, targetDir,
-			"--config", "internal",
 			"--object-id", "test-obj-001",
 		})
 		require.Error(t, root.Execute(), "extract into non-empty target dir should fail")
@@ -765,7 +725,6 @@ func TestAll(t *testing.T) {
 		root := GetRootCmd()
 		root.SetArgs([]string{
 			"extractmeta", ocflPath,
-			"--config", "internal",
 			"--object-id", "test-obj-001",
 			"--object-path", "dummy-path",
 		})
@@ -776,7 +735,6 @@ func TestAll(t *testing.T) {
 		root = GetRootCmd()
 		root.SetArgs([]string{
 			"extractmeta", ocflPath,
-			"--config", "internal",
 		})
 		require.Error(t, root.Execute(), "extractmeta without object-id or object-path should fail")
 
@@ -785,7 +743,6 @@ func TestAll(t *testing.T) {
 		root = GetRootCmd()
 		root.SetArgs([]string{
 			"extractmeta", ocflPath,
-			"--config", "internal",
 			"--object-id", "test-obj-001",
 			"--format", "xml_invalid",
 		})
@@ -804,7 +761,6 @@ func TestAll(t *testing.T) {
 		root := GetRootCmd()
 		root.SetArgs([]string{
 			"init", dummyInitDir,
-			"--config", "internal",
 			"--digest", "invalid_digest_name",
 		})
 		require.Error(t, root.Execute(), "init with invalid digest should fail")
@@ -819,7 +775,6 @@ func TestAll(t *testing.T) {
 		root.SetErr(&errBuf)
 		root.SetArgs([]string{
 			"stat", ocflPath,
-			"--config", "internal",
 			"--stat-info", "invalid_info",
 		})
 		err := root.Execute()
@@ -862,7 +817,6 @@ func TestExtensionConfigValidation(t *testing.T) {
 		root := GetRootCmd()
 		root.SetArgs([]string{
 			"init", ocflPath,
-			"--config", "internal",
 		})
 		require.NoError(t, root.Execute())
 
@@ -877,7 +831,6 @@ func TestExtensionConfigValidation(t *testing.T) {
 		root = GetRootCmd()
 		root.SetArgs([]string{
 			"validate", ocflPath,
-			"--config", "internal",
 		})
 		err = root.Execute()
 		require.Error(t, err, "default validate should fail with strict extension config validation")
@@ -887,7 +840,6 @@ func TestExtensionConfigValidation(t *testing.T) {
 		root = GetRootCmd()
 		root.SetArgs([]string{
 			"validate", ocflPath,
-			"--config", "internal",
 			"--lazy-extension-config",
 		})
 		require.NoError(t, root.Execute(), "validate with --lazy-extension-config should succeed")
