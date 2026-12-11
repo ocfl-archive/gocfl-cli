@@ -1,6 +1,6 @@
 module github.com/ocfl-archive/gocfl-cli
 
-go 1.27
+go 1.27.4
 
 require (
 	emperror.dev/emperror v0.33.0
@@ -16,9 +16,9 @@ require (
 	github.com/je4/utils/v2 v2.0.73
 	github.com/ocfl-archive/error v1.0.5
 	github.com/ocfl-archive/filesystem v1.0.20
-	github.com/ocfl-archive/gocfl-extensions v0.0.0-20261209171043-caae05c70b07
-	github.com/ocfl-archive/gocfl/v3 v3.0.15
-	github.com/ocfl-archive/indexer/v3 v3.0.47
+	github.com/ocfl-archive/gocfl-extensions v0.0.0-20261210141612-eddfd5751ed7
+	github.com/ocfl-archive/gocfl/v3 v3.0.19
+	github.com/ocfl-archive/indexer/v3 v3.0.49
 	github.com/rs/zerolog v1.35.1
 	github.com/shirou/gopsutil/v4 v4.26.11
 	github.com/spf13/cobra v1.10.2
@@ -26,10 +26,10 @@ require (
 	github.com/stretchr/testify v1.12.1
 	github.com/tink-crypto/tink-go/v2 v2.9.0
 	github.com/tobischo/gokeepasslib/v3 v3.7.1
-	gitlab.switch.ch/ub-unibas/go-ublogger/v2 v2.0.1
+	gitlab.switch.ch/ub-unibas/go-ublogger/v2 v2.0.2
 	go.ub.unibas.ch/cloud/certloader/v3 v3.0.3
 	go.ub.unibas.ch/config v0.0.0-20261209124512-ca0393ab809b
-	golang.org/x/exp v0.0.0-20261206190424-7640f1e0f9bf
+	golang.org/x/exp v0.0.0-20261210151726-b1bff2ab1152
 	gopkg.in/gographics/imagick.v3 v3.7.3
 )
 
@@ -126,13 +126,13 @@ require (
 	github.com/ugorji/go/codec v1.3.2 // indirect
 	github.com/yusufpapurcu/wmi v1.2.4 // indirect
 	github.com/zeebo/xxh3 v1.2.0 // indirect
-	go.mongodb.org/mongo-driver/v2 v2.10.1 // indirect
+	go.mongodb.org/mongo-driver/v2 v2.10.2 // indirect
 	go.opentelemetry.io/auto/sdk v1.2.2 // indirect
 	go.opentelemetry.io/otel v1.48.0 // indirect
 	go.opentelemetry.io/otel/log v1.48.0 // indirect
 	go.opentelemetry.io/otel/metric v1.48.0 // indirect
 	go.opentelemetry.io/otel/trace v1.48.0 // indirect
-	go.step.sm/crypto v0.92.1 // indirect
+	go.step.sm/crypto v0.93.0 // indirect
 	go.ub.unibas.ch/cloud/certloader/v2 v2.0.30 // indirect
 	go.ub.unibas.ch/cloud/genericproto/v2 v2.0.5 // indirect
 	go.ub.unibas.ch/cloud/minikvstore v1.0.2 // indirect
@@ -143,7 +143,7 @@ require (
 	golang.org/x/arch v0.34.0 // indirect
 	golang.org/x/crypto v0.61.0 // indirect
 	golang.org/x/image v0.49.0 // indirect
-	golang.org/x/net v0.64.0 // indirect
+	golang.org/x/net v0.65.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/sys v0.51.0 // indirect
 	golang.org/x/text v0.45.0 // indirect

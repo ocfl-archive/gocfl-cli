@@ -1477,7 +1477,7 @@ func (s *Server) report(c *gin.Context) {
 			continue
 		}
 		stat.SizeStr = humanize.Bytes(stat.Size)
-		stat.AVLength = fmtDuration(time.Duration(int64(stat.videoSecs) * int64(time.Second)))
+		stat.AVLength = fmtDuration(stat.videoSecs)
 		for _, pronomSize := range stat.Pronoms {
 			pronomSize.SizeStr = humanize.Bytes(pronomSize.Size)
 		}
@@ -1506,11 +1506,11 @@ func (s *Server) report(c *gin.Context) {
 		cfg, err := extManager.GetConfigName(ext_NNNN_metafile.MetaFileName)
 		if err != nil {
 			cfg = &ext_NNNN_metafile.MetaFileConfig{
-				ExtensionConfig: &extensiontypes.ExtensionConfig{ExtensionName: ext_NNNN_metafile.MetaFileName},
-				StorageType:     "area",
-				StorageName:     "metadata",
-				MetaName:        "info.json",
-				MetaSchema:      "none",
+				Config:      &extensiontypes.Config{ExtensionName: ext_NNNN_metafile.MetaFileName},
+				StorageType: "area",
+				StorageName: "metadata",
+				MetaName:    "info.json",
+				MetaSchema:  "none",
 			}
 		}
 
@@ -1708,7 +1708,7 @@ func (s *Server) report(c *gin.Context) {
 		"reportAreas":     reportAreas,
 		"files":           files,
 		"info":            info,
-		"avLength":        fmtDuration(time.Duration(int64(videoSecs) * int64(time.Second))),
+		"avLength":        fmtDuration(videoSecs),
 		"tree":            flatTree,
 		"full":            full,
 		"polyfilled":      !notPolyfilled,
@@ -1717,14 +1717,11 @@ func (s *Server) report(c *gin.Context) {
 	c.HTML(http.StatusOK, "report.gohtml", gin.H(params))
 }
 
-func fmtDuration(d time.Duration) string {
-	d = d.Round(time.Minute)
-	h := d / time.Hour
-	d -= h * time.Hour
-	m := d / time.Minute
-	d -= m * time.Minute
-	s := d / time.Second
-	return fmt.Sprintf("%d:%02d:%02d", h, m, s)
+func fmtDuration(seconds uint) string {
+	totalMinutes := (seconds + 30) / 60
+	h := totalMinutes / 60
+	m := totalMinutes % 60
+	return fmt.Sprintf("%d:%02d:00", h, m)
 }
 
 func (s *Server) Shutdown(ctx context.Context) error {

@@ -50,7 +50,7 @@ func TestFixtures11(t *testing.T) {
 				// Setup components
 				ctx := context.Background()
 				zlog := zerolog.New(io.Discard)
-				logger := ocfl.NewOCFLLogger(ctx, &zlog, nil, version.Version1_1, nil)
+				logger := ocfl.NewOCFLLogger(ctx, &zlog, nil, version.V11, nil)
 
 				extManager, _, err := ocfl.SetupExtensionManager[object.ExtensionManager](nil, defaultextensions_object.DefaultObjectExtensionFS, logger)
 				if err != nil {

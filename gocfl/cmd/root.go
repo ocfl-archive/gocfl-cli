@@ -15,12 +15,12 @@ import (
 	"github.com/ocfl-archive/gocfl-cli/config"
 	"github.com/ocfl-archive/gocfl-cli/info"
 	"github.com/ocfl-archive/gocfl-cli/internal"
+	"github.com/ocfl-archive/gocfl-extensions/pkg/extension/ext_NNNN_indexer"
 	"github.com/ocfl-archive/gocfl-extensions/pkg/extension/ext_NNNN_thumbnail"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/extension"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/util"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/version"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfllogger"
-	indexerutil "github.com/ocfl-archive/indexer/v3/pkg/util"
 	"github.com/rs/zerolog"
 	"github.com/rs/zerolog/log"
 	"github.com/spf13/cobra"
@@ -212,8 +212,8 @@ func initConfig() {
 				miniConfig["thumbnail."+k] = v
 			}
 		}
-		if conf.Indexer.Optimize {
-			indexerMiniConfig, err := indexerutil.OptimizeConfig(conf.Indexer, &consoleLogger)
+		if conf.Indexer != nil && conf.Indexer.Optimize {
+			indexerMiniConfig, err := ext_NNNN_indexer.Autoconfig(conf.Indexer, nil)
 			if err != nil {
 				log.Fatal().Err(err).Msg("cannot optimize indexer")
 			}

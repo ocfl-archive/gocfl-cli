@@ -856,3 +856,59 @@ func TestDetailTemplate_Rendering(t *testing.T) {
 	require.NotContains(t, htmlOut, `href="/static/`)
 	require.NotContains(t, htmlOut, `src="/static/`)
 }
+
+func TestFmtDuration(t *testing.T) {
+	tests := []struct {
+		name     string
+		seconds  uint
+		expected string
+	}{
+		{
+			name:     "zero seconds",
+			seconds:  0,
+			expected: "0:00:00",
+		},
+		{
+			name:     "29 seconds rounds down",
+			seconds:  29,
+			expected: "0:00:00",
+		},
+		{
+			name:     "30 seconds rounds up to 1 minute",
+			seconds:  30,
+			expected: "0:01:00",
+		},
+		{
+			name:     "89 seconds rounds down to 1 minute",
+			seconds:  89,
+			expected: "0:01:00",
+		},
+		{
+			name:     "90 seconds rounds up to 2 minutes",
+			seconds:  90,
+			expected: "0:02:00",
+		},
+		{
+			name:     "3599 seconds rounds to 1 hour",
+			seconds:  3599,
+			expected: "1:00:00",
+		},
+		{
+			name:     "1 hour 1 minute",
+			seconds:  3660,
+			expected: "1:01:00",
+		},
+		{
+			name:     "25 hours 30 minutes",
+			seconds:  25*3600 + 30*60,
+			expected: "25:30:00",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			result := fmtDuration(tt.seconds)
+			require.Equal(t, tt.expected, result)
+		})
+	}
+}
