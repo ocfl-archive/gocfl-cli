@@ -49,7 +49,7 @@ func doStatConf(cmd *cobra.Command) error {
 	}
 	if str := getFlagString(cmd, "stat-info"); str != "" {
 		conf.Stat.Info = []string{}
-		for _, s := range strings.Split(str, ",") {
+		for s := range strings.SplitSeq(str, ",") {
 			conf.Stat.Info = append(conf.Stat.Info, strings.ToLower(strings.TrimSpace(s)))
 		}
 	}

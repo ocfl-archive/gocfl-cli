@@ -237,7 +237,7 @@ func doDisplay(cmd *cobra.Command, args []string) error {
 			TLSClientConfig: &tls.Config{InsecureSkipVerify: true},
 		}
 		client := &http.Client{Transport: tr, Timeout: 500 * time.Millisecond}
-		for i := 0; i < 50; i++ {
+		for range 50 {
 			resp, err := client.Get(pingURL)
 			if err == nil {
 				_ = resp.Body.Close()

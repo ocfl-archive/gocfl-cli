@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
+	"maps"
 	"os"
 	"runtime"
 	"strconv"
@@ -73,9 +74,7 @@ func setupVFS(logger ocfllogger.OCFLLogger) (vfsrw.VFSRW, error) {
 	if conf.VFS == nil {
 		conf.VFS = vfsrw.Config{}
 	}
-	for name, val := range getLocalFSConfig() {
-		conf.VFS[name] = val
-	}
+	maps.Copy(conf.VFS, getLocalFSConfig())
 	vfs, err := vfsrw.NewFS(conf.VFS, logger.Logger())
 	if err != nil {
 		return nil, errors.Wrap(err, "cannot create VFS")

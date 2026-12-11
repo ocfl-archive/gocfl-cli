@@ -3,6 +3,7 @@ package cmd
 import (
 	"io"
 	"io/fs"
+	"maps"
 	"os"
 	"path/filepath"
 
@@ -206,9 +207,7 @@ func doInitConfig(cmd *cobra.Command, args []string) error {
 			logger.Error().Msgf("cannot close config file: %v", err)
 		}
 	}(fp)
-	for k, v := range newMiniConfig {
-		miniConfig[k] = v
-	}
+	maps.Copy(miniConfig, newMiniConfig)
 	var buf []byte
 	if conf.InitConfig.FullConfig {
 		buf, err = toml.Marshal(conf)

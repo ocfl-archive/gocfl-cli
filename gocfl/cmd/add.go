@@ -47,8 +47,7 @@ func initAdd() {
 // doAddConf updates the configuration based on the command line flags for the 'add' command.
 func doAddConf(cmd *cobra.Command) error {
 	if str := getFlagString(cmd, "fixity"); str != "" {
-		parts := strings.Split(str, ",")
-		for _, part := range parts {
+		for part := range strings.SplitSeq(str, ",") {
 			conf.Add.Fixity = append(conf.Add.Fixity, strings.TrimSpace(part))
 		}
 	}

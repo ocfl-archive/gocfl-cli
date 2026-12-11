@@ -387,12 +387,10 @@ func doCreate(cmd *cobra.Command, args []string) error {
 	}
 
 	// Add any additional area folders
-	if areaPaths != nil {
-		for a, aPath := range areaPaths {
-			if err := versionWriter.AddFolder(aPath, conf.Add.Deduplicate, a); err != nil {
-				_ = versionWriter.Close()
-				return errors.Wrapf(err, "cannot add area '%s' folder '%s' to '%s'", a, aPath, flagObjectID)
-			}
+	for a, aPath := range areaPaths {
+		if err := versionWriter.AddFolder(aPath, conf.Add.Deduplicate, a); err != nil {
+			_ = versionWriter.Close()
+			return errors.Wrapf(err, "cannot add area '%s' folder '%s' to '%s'", a, aPath, flagObjectID)
 		}
 	}
 

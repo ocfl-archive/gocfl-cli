@@ -186,8 +186,7 @@ func (o *ObjectFS) readDirState(name string, num int) (files []fs.DirEntry, err 
 	var found bool
 	for _, paths := range version.GetState().Iterate() {
 		for _, p := range paths {
-			if strings.HasPrefix(p, filePath) {
-				sub := strings.TrimPrefix(p, filePath)
+			if sub, ok := strings.CutPrefix(p, filePath); ok {
 				if sub != "" && sub[0] != '/' && filePath != "" {
 					continue
 				}
@@ -315,8 +314,7 @@ func (o *ObjectFS) readDirData(name string, num int) (files []fs.DirEntry, err e
 	var found bool
 	for _, paths := range o.manifest.Iterate() {
 		for _, p := range paths {
-			if strings.HasPrefix(p, name) {
-				sub := strings.TrimPrefix(p, name)
+			if sub, ok := strings.CutPrefix(p, name); ok {
 				if sub != "" && sub[0] != '/' && name != "" {
 					continue
 				}
@@ -378,7 +376,8 @@ func (o *ObjectFS) Open(name string) (fs.File, error) {
 			if err != nil {
 				return nil, errors.Wrapf(err, "failed to read directory %s", dir)
 			}
-			html := `
+			var html strings.Builder
+			html.WriteString(`
 <!DOCTYPE html>
 <html>
 <head>
@@ -387,19 +386,19 @@ func (o *ObjectFS) Open(name string) (fs.File, error) {
 <body>
 	<h1>Index of ` + dir + `</h1>
 	<ul>
-`
+`)
 			if dir != "." {
-				html += `<li><a href="../">[up]</a></li>`
+				html.WriteString(`<li><a href="../">[up]</a></li>`)
 			}
 			for _, file := range files {
-				html += `<li><a href="` + file.Name() + `">` + file.Name() + `</a></li>`
+				html.WriteString(`<li><a href="` + file.Name() + `">` + file.Name() + `</a></li>`)
 			}
-			html += `
+			html.WriteString(`
 	</ul>
 </body>
 </html>
-`
-			return NewFileBuffer("index.html", []byte(html)), nil
+`)
+			return NewFileBuffer("index.html", []byte(html.String())), nil
 		}
 		// if not exists, file does not exist too
 		return nil, errors.Wrapf(err, "failed to read directory %s", name)

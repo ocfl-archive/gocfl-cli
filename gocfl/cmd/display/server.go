@@ -9,6 +9,7 @@ import (
 	"html/template"
 	"io"
 	"io/fs"
+	"maps"
 	"net"
 	"net/http"
 	"net/url"
@@ -955,9 +956,7 @@ func extractSubPaths(mExtension any) map[string]ext_NNNN_content_subpath.Content
 		return subPaths
 	}
 	if subPathMeta, ok := _subpathMeta.(map[string]ext_NNNN_content_subpath.ContentSubPathEntry); ok {
-		for k, v := range subPathMeta {
-			subPaths[k] = v
-		}
+		maps.Copy(subPaths, subPathMeta)
 	} else if subPathMap, ok := _subpathMeta.(map[string]any); ok {
 		for k, v := range subPathMap {
 			if entry, ok := v.(ext_NNNN_content_subpath.ContentSubPathEntry); ok {
