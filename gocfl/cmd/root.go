@@ -83,6 +83,7 @@ func ResetForTest() {
 	}
 	closers = nil
 	conf = &config.GOCFLConfig{}
+	miniConfig = types.MiniConfig{}
 	resetCmdFlags(rootCmd)
 }
 
@@ -106,6 +107,7 @@ by Jürgen Enge (University Library Basel, juergen@info-age.net)`,
 		if err != nil {
 			return err
 		}
+		closers = append(closers, vfs)
 		t = startTimer()
 		return nil
 	},
