@@ -7,7 +7,7 @@ require (
 	emperror.dev/errors v0.8.1
 	github.com/BurntSushi/toml v1.6.0
 	github.com/Masterminds/sprig/v3 v3.3.0
-	github.com/chromedp/cdproto v0.161.5
+	github.com/chromedp/cdproto v0.161.6
 	github.com/chromedp/chromedp v0.24.8
 	github.com/davidbyttow/govips/v2 v2.20.0
 	github.com/dustin/go-humanize v1.1.0
@@ -16,7 +16,7 @@ require (
 	github.com/je4/utils/v2 v2.0.73
 	github.com/ocfl-archive/error v1.0.5
 	github.com/ocfl-archive/filesystem v1.0.20
-	github.com/ocfl-archive/gocfl-extensions v0.0.0-20261210141612-eddfd5751ed7
+	github.com/ocfl-archive/gocfl-extensions v0.0.0-20261211114308-0d7283cc96ee
 	github.com/ocfl-archive/gocfl/v3 v3.0.19
 	github.com/ocfl-archive/indexer/v3 v3.0.49
 	github.com/rs/zerolog v1.35.1
@@ -126,13 +126,13 @@ require (
 	github.com/ugorji/go/codec v1.3.2 // indirect
 	github.com/yusufpapurcu/wmi v1.2.4 // indirect
 	github.com/zeebo/xxh3 v1.2.0 // indirect
-	go.mongodb.org/mongo-driver/v2 v2.10.2 // indirect
+	go.mongodb.org/mongo-driver/v2 v2.11.0 // indirect
 	go.opentelemetry.io/auto/sdk v1.2.2 // indirect
 	go.opentelemetry.io/otel v1.48.0 // indirect
 	go.opentelemetry.io/otel/log v1.48.0 // indirect
 	go.opentelemetry.io/otel/metric v1.48.0 // indirect
 	go.opentelemetry.io/otel/trace v1.48.0 // indirect
-	go.step.sm/crypto v0.93.0 // indirect
+	go.step.sm/crypto v0.94.0 // indirect
 	go.ub.unibas.ch/cloud/certloader/v2 v2.0.30 // indirect
 	go.ub.unibas.ch/cloud/genericproto/v2 v2.0.5 // indirect
 	go.ub.unibas.ch/cloud/minikvstore v1.0.2 // indirect
@@ -149,7 +149,7 @@ require (
 	golang.org/x/text v0.45.0 // indirect
 	google.golang.org/appengine v1.6.8 // indirect
 	google.golang.org/genproto/googleapis/rpc v0.0.0-20261208174415-ec42e8b014cb // indirect
-	google.golang.org/grpc v1.85.1 // indirect
+	google.golang.org/grpc v1.86.0 // indirect
 	google.golang.org/protobuf v1.36.12 // indirect
 	gopkg.in/ini.v1 v1.68.0 // indirect
 	gopkg.in/yaml.v3 v3.0.1 // indirect
