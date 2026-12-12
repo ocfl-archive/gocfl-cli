@@ -7,7 +7,7 @@ require (
 	emperror.dev/errors v0.8.1
 	github.com/BurntSushi/toml v1.6.0
 	github.com/Masterminds/sprig/v3 v3.3.0
-	github.com/chromedp/cdproto v0.161.6
+	github.com/chromedp/cdproto v0.161.7
 	github.com/chromedp/chromedp v0.24.8
 	github.com/davidbyttow/govips/v2 v2.20.0
 	github.com/dustin/go-humanize v1.1.0
@@ -16,9 +16,9 @@ require (
 	github.com/je4/utils/v2 v2.0.73
 	github.com/ocfl-archive/error v1.0.5
 	github.com/ocfl-archive/filesystem v1.0.20
-	github.com/ocfl-archive/gocfl-extensions v0.0.0-20261211114308-0d7283cc96ee
+	github.com/ocfl-archive/gocfl-extensions v0.0.0-20261212111623-ecbf9b7502e8
 	github.com/ocfl-archive/gocfl/v3 v3.0.19
-	github.com/ocfl-archive/indexer/v3 v3.0.49
+	github.com/ocfl-archive/indexer/v3 v3.0.50
 	github.com/rs/zerolog v1.35.1
 	github.com/shirou/gopsutil/v4 v4.26.11
 	github.com/spf13/cobra v1.10.2
@@ -29,7 +29,7 @@ require (
 	gitlab.switch.ch/ub-unibas/go-ublogger/v2 v2.0.2
 	go.ub.unibas.ch/cloud/certloader/v3 v3.0.3
 	go.ub.unibas.ch/config v0.0.0-20261209124512-ca0393ab809b
-	golang.org/x/exp v0.0.0-20261210151726-b1bff2ab1152
+	golang.org/x/exp v0.0.0-20261211212107-2c960c75c82f
 	gopkg.in/gographics/imagick.v3 v3.7.3
 )
 
@@ -67,7 +67,7 @@ require (
 	github.com/golang/snappy v1.0.0 // indirect
 	github.com/gomiran/volmgmt v0.0.0-20221201020756-5e535b6f4941 // indirect
 	github.com/google/certificate-transparency-go v1.5.0 // indirect
-	github.com/google/flatbuffers v25.12.19+incompatible // indirect
+	github.com/google/flatbuffers v26.12.11+incompatible // indirect
 	github.com/google/shlex v0.0.0-20191202100458-e7afc7fbc510 // indirect
 	github.com/google/uuid v1.6.0 // indirect
 	github.com/gosimple/slug v1.15.0 // indirect
