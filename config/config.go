@@ -127,7 +127,7 @@ type GOCFLConfig struct {
 	AccessLog           string                              `toml:"accesslog"`
 	Autoconfig          bool                                `toml:"autoconfig"`
 	Extension           map[string]map[string]string        `toml:"extension"`
-	Indexer             *indexer.IndexerConfig              `toml:"indexer"`
+	Indexer             *indexer.Config                     `toml:"indexer"`
 	Thumbnail           *ext_NNNN_thumbnail.ConfigThumbnail `toml:"thumbnail"`
 	Migration           ext_NNNN_migration.ConfigMigration  `toml:"migration"`
 	AES                 AESConfig                           `toml:"aes"`
