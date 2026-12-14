@@ -1,448 +1,435 @@
 {{ $root := . }}<!DOCTYPE html>
-<html lang="en">
+<html lang="de" translate="no" data-theme="light">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ .title }} - {{ .id }}</title>
-    <link rel="stylesheet" href="../../static/bootstrapdist/css/bootstrap.min.css">
-    <link href="../../static/css/sidebar.css" rel="stylesheet">
-    <style>
-        body {
-            background-color: #f8f9fa;
-        }
-        .stat-card {
-            border: none;
-            transition: transform 0.15s ease, box-shadow 0.15s ease;
-        }
-        .stat-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.08) !important;
-        }
-        .version-card {
-            border-left: 4px solid #0d6efd !important;
-            transition: transform 0.15s ease, box-shadow 0.15s ease;
-        }
-        .version-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.08) !important;
-        }
-        .bd-aside {
-            min-width: 260px;
-        }
-        .scrollarea-stats {
-            max-height: 280px;
-            overflow-y: auto;
-        }
-    </style>
+    <!-- Theme Detection to prevent FOUC -->
+    <script src="../../static/js/theme-init.js"></script>
+    <!-- Tailwind CSS 4, DaisyUI 5 & Themes -->
+    <link rel="stylesheet" href="../../static/css/tailwind.min.css">
+    <link rel="stylesheet" href="../../static/css/daisyui.min.css">
+    <link rel="stylesheet" href="../../static/css/daisyui-themes.min.css">
+    <!-- HTMX 4 -->
+    <script src="../../static/js/htmx-4.0.js"></script>
 </head>
-
-<body class="py-3">
-    <main class="d-flex overflow-visible">
-        <h1 class="visually-hidden">{{ .title }}</h1>
-
-        <!-- Sidebar -->
-        <aside class="bd-aside sticky-top text-muted align-self-start mb-3 mb-xl-5 px-3">
-            <div class="flex-shrink-0 p-3 bg-white rounded-3 shadow-sm" style="width: 260px;">
-                <a href="../../" class="d-flex align-items-center pb-3 mb-3 link-dark text-decoration-none border-bottom">
-                    <svg class="bi me-2 text-primary" width="28" height="24" fill="currentColor" viewBox="0 0 16 16">
-                        <path d="M1 2.5A1.5 1.5 0 0 1 2.5 1h3A1.5 1.5 0 0 1 7 2.5v3A1.5 1.5 0 0 1 5.5 7h-3A1.5 1.5 0 0 1 1 5.5v-3zM2.5 2a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5h-3zm6.5.5A1.5 1.5 0 0 1 10.5 1h3A1.5 1.5 0 0 1 15 2.5v3A1.5 1.5 0 0 1 13.5 7h-3A1.5 1.5 0 0 1 9 5.5v-3zm1.5-.5a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5h-3zM1 10.5A1.5 1.5 0 0 1 2.5 9h3A1.5 1.5 0 0 1 7 10.5v3A1.5 1.5 0 0 1 5.5 15h-3A1.5 1.5 0 0 1 1 13.5v-3zm1.5-.5a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5h-3zm6.5.5A1.5 1.5 0 0 1 10.5 9h3a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 9 13.5v-3zm1.5-.5a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5h-3z"/>
+<body class="min-h-screen bg-base-200/50 flex flex-col justify-between selection:bg-primary selection:text-primary-content p-3 sm:p-5 lg:p-6 font-sans">
+    <div class="max-w-7xl mx-auto w-full flex-grow space-y-6">
+        <!-- Top Navbar -->
+        <header class="navbar bg-base-100 border border-base-200 shadow-sm rounded-2xl px-4 py-2">
+            <div class="flex-1 flex items-center gap-3">
+                <a href="../../" class="flex items-center gap-2 text-xl font-bold tracking-tight text-primary hover:opacity-80 transition-opacity">
+                    <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/>
+                        <path d="M2 10h20"/>
                     </svg>
-                    <span class="fs-5 fw-bold">gocfl</span>
+                    <span>gocfl</span>
                 </a>
-                <ul class="nav nav-pills flex-column mb-auto gap-1">
-                    <li class="nav-item">
-                        <a href="../../object/id/{{ .id | PathEscape }}" class="nav-link active d-flex align-items-center gap-2">
-                            <svg class="bi" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M8 4a.5.5 0 0 1 .5.5V6a.5.5 0 0 1-1 0V4.5A.5.5 0 0 1 8 4zM3.732 5.732a.5.5 0 0 1 .707 0l.915.914a.5.5 0 1 1-.708.708l-.914-.915a.5.5 0 0 1 0-.707zM2 10a.5.5 0 0 1 .5-.5h1.586a.5.5 0 0 1 0 1H2.5A.5.5 0 0 1 2 10zm9.5 0a.5.5 0 0 1 .5-.5h1.5a.5.5 0 0 1 0 1H12a.5.5 0 0 1-.5-.5zm.754-4.246a.389.389 0 0 0-.527-.02L7.547 9.31a.91.91 0 1 0 1.302 1.258l3.434-4.297a.389.389 0 0 0-.029-.518z"/><path fill-rule="evenodd" d="M0 10a8 8 0 1 1 15.547 2.661c-.442 1.253-1.845 1.602-2.932 1.25C11.309 13.488 9.475 13 8 13c-1.474 0-3.31.488-4.615.911-1.087.352-2.49.003-2.932-1.25A7.988 7.988 0 0 1 0 10zm8-7a7 7 0 0 0-6.603 9.329c.203.575.923.876 1.68.63C4.397 12.533 6.358 12 8 12s3.604.532 4.923.96c.757.245 1.477-.056 1.68-.631A7 7 0 0 0 8 3z"/></svg>
-                            Object
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="../../object/id/{{ .id | PathEscape }}/manifest" class="nav-link text-dark d-flex align-items-center gap-2">
-                            <svg class="bi text-secondary" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M0 2a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V2zm15 2h-4v3h4V4zm0 4h-4v3h4V8zm0 4h-4v3h3a1 1 0 0 0 1-1v-2zm-5 3v-3H6v3h4zm-5 0v-3H1v2a1 1 0 0 0 1 1h3zm-4-4h4V8H1v3zm0-4h4V4H1v3zm5-3v3h4V4H6zm4 4H6v3h4V8z"/></svg>
-                            Manifest
-                        </a>
-                    </li>
-                    {{ range $ver, $content := .versions }}
-                    <li class="nav-item">
-                        <a href="../../object/id/{{ $root.id | PathEscape }}/version/{{ $ver }}" class="nav-link text-dark d-flex align-items-center gap-2 ps-4">
-                            <span class="badge bg-light text-dark border">{{ $ver }}</span>
-                            <span>Version {{ $ver }}</span>
-                        </a>
-                    </li>
-                    {{ end }}
-                    <hr class="my-2">
-                    <li class="nav-item">
-                        <a target="_blank" href="../../object/id/{{ .id | PathEscape }}/report" class="nav-link text-dark d-flex align-items-center justify-content-between">
-                            <span>Short Report</span>
-                            <span class="text-muted small">↗</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a target="_blank" href="../../object/id/{{ .id | PathEscape }}/report?full" class="nav-link text-dark d-flex align-items-center justify-content-between">
-                            <span>Full Report</span>
-                            <span class="text-muted small">↗</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a target="_blank" href="../../object/id/{{ .id | PathEscape }}/browse/" class="nav-link text-dark d-flex align-items-center justify-content-between">
-                            <span>Browse Files</span>
-                            <span class="text-muted small">↗</span>
-                        </a>
-                    </li>
-                    <hr class="my-2">
-                    <li class="nav-item">
-                        <a href="../../" class="nav-link text-secondary d-flex align-items-center gap-2">
-                            <svg class="bi" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M8.354 1.146a.5.5 0 0 0-.708 0l-6 6A.5.5 0 0 0 1.5 7.5v7a.5.5 0 0 0 .5.5h4.5a.5.5 0 0 0 .5-.5v-4h2v4a.5.5 0 0 0 .5.5H14a.5.5 0 0 0 .5-.5v-7a.5.5 0 0 0-.146-.354L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293L8.354 1.146zM2.5 14V7.707l5.5-5.5 5.5 5.5V14H10v-4a.5.5 0 0 0-.5-.5h-3a.5.5 0 0 0-.5.5v4H2.5z"/></svg>
-                            Storage Root
-                        </a>
-                    </li>
-                </ul>
-            </div>
-        </aside>
-
-        <!-- Main Content -->
-        <div class="container-fluid bg-transparent px-4">
-            <!-- Header Banner -->
-            <div class="card shadow-sm border-0 mb-4 bg-white">
-                <div class="card-body p-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
-                    <div>
-                        <span class="text-uppercase text-muted fw-semibold small tracking-wide">OCFL Object</span>
-                        <h1 class="h3 mb-0 mt-1 font-monospace fw-bold text-dark text-break">{{ .id }}</h1>
-                    </div>
-                    <div class="d-flex align-items-center gap-2">
-                        <a href="../../object/id/{{ .id | PathEscape }}/manifest" class="btn btn-outline-primary btn-sm d-flex align-items-center gap-1">
-                            <svg class="bi" width="14" height="14" fill="currentColor" viewBox="0 0 16 16"><path d="M0 2a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V2zm15 2h-4v3h4V4zm0 4h-4v3h4V8zm0 4h-4v3h3a1 1 0 0 0 1-1v-2zm-5 3v-3H6v3h4zm-5 0v-3H1v2a1 1 0 0 0 1 1h3zm-4-4h4V8H1v3zm0-4h4V4H1v3zm5-3v3h4V4H6zm4 4H6v3h4V8z"/></svg>
-                            View Manifest
-                        </a>
-                        <a target="_blank" href="../../object/id/{{ .id | PathEscape }}/report?full" class="btn btn-primary btn-sm d-flex align-items-center gap-1">
-                            Full Report
-                        </a>
-                    </div>
-                </div>
+                <span class="badge badge-primary badge-outline text-xs font-semibold">Object Overview</span>
             </div>
 
-            <!-- Versions Section -->
-            <div class="mb-5">
-                <div class="d-flex align-items-center justify-content-between pb-2 mb-3 border-bottom">
-                    <h2 class="h4 mb-0 fw-semibold">Versions</h2>
-                    <span class="badge bg-secondary rounded-pill">{{ len .versions }} Version(s)</span>
+            <div class="flex-none flex items-center gap-2">
+                <a href="../../" class="btn btn-ghost btn-sm gap-1.5" title="Zurück zum Storage Root">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                    <span class="hidden sm:inline">Storage Root</span>
+                </a>
+
+                <!-- Theme Mode Dropdown -->
+                <div class="dropdown dropdown-end">
+                    <div tabindex="0" role="button" class="btn btn-ghost btn-circle btn-sm" aria-label="Theme wechseln">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                        </svg>
+                    </div>
+                    <ul tabindex="0" class="dropdown-content z-[1] menu p-2 shadow-2xl bg-base-100 rounded-box w-36 border border-base-200 mt-2">
+                        <li><button type="button" class="theme-btn" data-set-theme="auto"><span class="badge badge-xs badge-neutral">⚙</span> Auto</button></li>
+                        <li><button type="button" class="theme-btn" data-set-theme="light"><span class="badge badge-xs badge-warning">☀</span> Hell</button></li>
+                        <li><button type="button" class="theme-btn" data-set-theme="dark"><span class="badge badge-xs badge-primary">☾</span> Dunkel</button></li>
+                    </ul>
                 </div>
-                <div class="row g-3 row-cols-1 row-cols-md-2 row-cols-xl-3">
-                    {{ range $ver, $content := .versions }}
-                    <div class="col">
-                        <div class="card h-100 shadow-sm version-card bg-white border-0">
-                            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center border-bottom-0">
-                                <span class="badge bg-primary fs-6">{{ $ver }}</span>
-                                <a href="../../object/id/{{ $root.id | PathEscape }}/version/{{ $ver }}" class="btn btn-sm btn-outline-primary">View Version</a>
+            </div>
+        </header>
+
+        <!-- Layout Grid: Sidebar + Content -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- Sidebar -->
+            <aside class="lg:col-span-3 space-y-4">
+                <div class="card bg-base-100 border border-base-200 shadow-sm rounded-2xl p-4">
+                    <div class="px-2 py-1 mb-2 font-semibold text-xs tracking-wider uppercase text-base-content/60">Navigation</div>
+                    <ul class="menu menu-sm p-0 gap-1 w-full">
+                        <li>
+                            <a href="../../object/id/{{ .id | PathEscape }}" class="active font-medium flex items-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+                                <span>Overview</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="../../object/id/{{ .id | PathEscape }}/manifest" class="font-medium flex items-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>
+                                <span>Manifest</span>
+                            </a>
+                        </li>
+                        <li class="menu-title mt-2 text-xs tracking-wider uppercase text-base-content/60">Versions ({{ len .versions }})</li>
+                        {{ range $ver, $content := .versions }}
+                        <li>
+                            <a href="../../object/id/{{ $root.id | PathEscape }}/version/{{ $ver }}" class="flex items-center justify-between font-mono text-xs">
+                                <span>Version {{ $ver }}</span>
+                                <span class="badge badge-xs badge-ghost">{{ $ver }}</span>
+                            </a>
+                        </li>
+                        {{ end }}
+                        <li class="menu-title mt-2 text-xs tracking-wider uppercase text-base-content/60">Reports & Tools</li>
+                        <li>
+                            <a target="_blank" href="../../object/id/{{ .id | PathEscape }}/report" class="flex items-center justify-between text-xs">
+                                <span>Short Report</span>
+                                <span class="opacity-60">↗</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a target="_blank" href="../../object/id/{{ .id | PathEscape }}/report?full" class="flex items-center justify-between text-xs">
+                                <span>Full Report</span>
+                                <span class="opacity-60">↗</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a target="_blank" href="../../object/id/{{ .id | PathEscape }}/browse/" class="flex items-center justify-between text-xs">
+                                <span>Browse Files</span>
+                                <span class="opacity-60">↗</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </aside>
+
+            <!-- Main Content Area -->
+            <main class="lg:col-span-9 space-y-6">
+                <!-- Object Header Banner -->
+                <div class="card bg-base-100 border border-base-200 shadow-sm rounded-2xl overflow-hidden">
+                    <div class="card-body p-5 sm:p-6">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                            <div class="space-y-1">
+                                <span class="text-xs font-semibold tracking-wider uppercase text-base-content/60">OCFL Object ID</span>
+                                <h1 class="text-xl sm:text-2xl font-bold font-mono tracking-tight text-base-content break-all">
+                                    {{ .id }}
+                                </h1>
                             </div>
-                            <div class="card-body pt-0">
-                                <h5 class="card-title fs-6 fw-bold text-dark mb-1">{{ $content.Name }}</h5>
-                                {{ if $content.Address }}<p class="text-muted small mb-2">{{ $content.Address }}</p>{{ end }}
-                                <p class="text-muted small mb-3">
-                                    <svg class="bi me-1" width="14" height="14" fill="currentColor" viewBox="0 0 16 16"><path d="M14 0H2a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2zM1 3.857C1 3.384 1.448 3 2 3h12c.552 0 1 .384 1 .857v10.286c0 .473-.448.857-1 .857H2c-.552 0-1-.384-1-.857V3.857z"/></svg>
-                                    {{ $content.Created }}
-                                </p>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <a href="../../object/id/{{ .id | PathEscape }}/manifest" class="btn btn-primary btn-sm gap-1.5">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+                                    View Manifest
+                                </a>
+                                <a target="_blank" href="../../object/id/{{ .id | PathEscape }}/report?full" class="btn btn-outline btn-sm gap-1.5">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                                    Full Report
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Versions Section -->
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-lg font-bold tracking-tight text-base-content flex items-center gap-2">
+                            <span>Versions</span>
+                        </h2>
+                        <span class="badge badge-neutral badge-sm">{{ len .versions }} Version(s)</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                        {{ range $ver, $content := .versions }}
+                        <div class="card bg-base-100 border border-base-200 border-l-4 border-l-primary shadow-sm rounded-2xl hover:shadow-md transition-all duration-200">
+                            <div class="card-body p-4 sm:p-5 flex flex-col justify-between gap-3">
+                                <div>
+                                    <div class="flex items-center justify-between mb-2">
+                                        <span class="badge badge-primary font-mono font-bold">{{ $ver }}</span>
+                                        <a href="../../object/id/{{ $root.id | PathEscape }}/version/{{ $ver }}" class="btn btn-outline btn-xs btn-primary">
+                                            View Version
+                                        </a>
+                                    </div>
+                                    <h3 class="font-bold text-sm text-base-content break-words">{{ $content.Name }}</h3>
+                                    {{ if $content.Address }}
+                                    <p class="text-xs text-base-content/60 break-all mt-0.5">{{ $content.Address }}</p>
+                                    {{ end }}
+                                    <p class="text-xs text-base-content/60 flex items-center gap-1.5 mt-2">
+                                        <svg class="w-3.5 h-3.5 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                                        <span>{{ $content.Created }}</span>
+                                    </p>
+                                </div>
                                 {{ if $content.Message }}
-                                <div class="p-2 bg-light rounded text-secondary small border">
-                                    <em>{{ $content.Message }}</em>
+                                <div class="bg-base-200/60 p-2.5 rounded-xl border border-base-200 text-xs italic text-base-content/80">
+                                    {{ $content.Message }}
                                 </div>
                                 {{ end }}
                             </div>
                         </div>
+                        {{ end }}
                     </div>
-                    {{ end }}
-                </div>
-            </div>
-
-            <!-- Statistics Section -->
-            <div class="mb-5">
-                <div class="d-flex align-items-center justify-content-between pb-2 mb-3 border-bottom">
-                    <h2 class="h4 mb-0 fw-semibold">Statistics</h2>
                 </div>
 
-                {{ if gt (len .areaStats) 1 }}
-                <div class="mb-4">
-                    <h3 class="h5 fw-bold text-secondary mb-3">Total</h3>
-                    <div class="row g-3 row-cols-1 row-cols-lg-3">
-                        <!-- Quantities -->
-                        <div class="col">
-                            <div class="card h-100 shadow-sm stat-card bg-white">
-                                <div class="card-header bg-white py-3 border-bottom-0">
-                                    <h4 class="h6 fw-bold mb-0 text-dark">Quantities</h4>
-                                </div>
-                                <div class="card-body pt-0">
-                                    <ul class="list-group list-group-flush small">
-                                        <li class="list-group-item d-flex justify-content-between px-0">
-                                            <span class="text-muted">Number of Files:</span>
-                                            <span class="fw-semibold">{{ .numFiles }}</span>
-                                        </li>
-                                        <li class="list-group-item d-flex justify-content-between px-0">
-                                            <span class="text-muted">Number of different Files:</span>
-                                            <span class="fw-semibold">{{ .differentFiles }}</span>
-                                        </li>
+                <!-- Statistics Section -->
+                <div class="space-y-4">
+                    <div class="border-b border-base-200 pb-2">
+                        <h2 class="text-lg font-bold tracking-tight text-base-content">Statistics</h2>
+                    </div>
+
+                    {{ if gt (len .areaStats) 1 }}
+                    <div class="space-y-3">
+                        <h3 class="text-md font-semibold text-base-content/80">Total</h3>
+                        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                            <!-- Quantities -->
+                            <div class="card bg-base-100 border border-base-200 shadow-sm rounded-2xl">
+                                <div class="card-body p-4 sm:p-5">
+                                    <h4 class="font-bold text-sm text-base-content mb-3 border-b border-base-200 pb-2">Quantities</h4>
+                                    <dl class="space-y-2 text-xs">
+                                        <div class="flex justify-between">
+                                            <dt class="text-base-content/70">Number of Files:</dt>
+                                            <dd class="font-semibold">{{ .numFiles }}</dd>
+                                        </div>
+                                        <div class="flex justify-between">
+                                            <dt class="text-base-content/70">Number of different Files:</dt>
+                                            <dd class="font-semibold">{{ .differentFiles }}</dd>
+                                        </div>
                                         {{ if .size }}
-                                        <li class="list-group-item d-flex justify-content-between px-0">
-                                            <span class="text-muted">Size of Data:</span>
-                                            <span class="fw-semibold text-primary">{{ .size }}</span>
-                                        </li>
+                                        <div class="flex justify-between">
+                                            <dt class="text-base-content/70">Size of Data:</dt>
+                                            <dd class="font-semibold text-primary">{{ .size }}</dd>
+                                        </div>
                                         {{ end }}
                                         {{ if .noSizeFiles }}
-                                        <li class="list-group-item d-flex justify-content-between px-0 text-muted">
-                                            <span>Files without size data:</span>
-                                            <span class="badge bg-secondary rounded-pill">{{ .noSizeFiles }}</span>
+                                        <div class="flex justify-between text-base-content/60">
+                                            <dt>Files without size data:</dt>
+                                            <dd><span class="badge badge-neutral badge-xs">{{ .noSizeFiles }}</span></dd>
+                                        </div>
+                                        {{ end }}
+                                    </dl>
+                                </div>
+                            </div>
+
+                            <!-- Pronoms -->
+                            {{ if or .pronoms .noPronomFiles }}
+                            <div class="card bg-base-100 border border-base-200 shadow-sm rounded-2xl">
+                                <div class="card-body p-4 sm:p-5">
+                                    <h4 class="font-bold text-sm text-base-content mb-3 border-b border-base-200 pb-2">Pronoms</h4>
+                                    <ul class="space-y-1.5 text-xs max-h-56 overflow-y-auto pr-1">
+                                        {{ range $pronom, $count := .pronoms }}
+                                        <li class="flex justify-between items-center py-1 border-b border-base-200/50 last:border-0">
+                                            <a href="https://www.nationalarchives.gov.uk/PRONOM/{{ $pronom }}" target="_blank" class="font-mono text-primary hover:underline">{{ $pronom }}</a>
+                                            <span class="badge badge-primary badge-xs font-semibold">{{ $count }}</span>
+                                        </li>
+                                        {{ end }}
+                                        {{ if .noPronomFiles }}
+                                        <li class="flex justify-between items-center py-1 text-base-content/60 italic">
+                                            <span>Without PRONOM</span>
+                                            <span class="badge badge-neutral badge-xs">{{ .noPronomFiles }}</span>
                                         </li>
                                         {{ end }}
                                     </ul>
                                 </div>
+                            </div>
+                            {{ end }}
+
+                            <!-- Mimetypes -->
+                            {{ if or .mimeTypes .noMimeTypeFiles }}
+                            <div class="card bg-base-100 border border-base-200 shadow-sm rounded-2xl">
+                                <div class="card-body p-4 sm:p-5">
+                                    <h4 class="font-bold text-sm text-base-content mb-3 border-b border-base-200 pb-2">Mimetypes</h4>
+                                    <ul class="space-y-1.5 text-xs max-h-56 overflow-y-auto pr-1">
+                                        {{ range $mime, $count := .mimeTypes }}
+                                        <li class="flex justify-between items-center py-1 border-b border-base-200/50 last:border-0">
+                                            <span class="font-mono text-xs truncate max-w-[75%]" title="{{ $mime }}">{{ $mime }}</span>
+                                            <span class="badge badge-info badge-xs font-semibold">{{ $count }}</span>
+                                        </li>
+                                        {{ end }}
+                                        {{ if .noMimeTypeFiles }}
+                                        <li class="flex justify-between items-center py-1 text-base-content/60 italic">
+                                            <span>Without MIME-Type</span>
+                                            <span class="badge badge-neutral badge-xs">{{ .noMimeTypeFiles }}</span>
+                                        </li>
+                                        {{ end }}
+                                    </ul>
+                                </div>
+                            </div>
+                            {{ end }}
+                        </div>
+                    </div>
+                    {{ end }}
+
+                    <!-- Area Stats -->
+                    {{ range $area := .areaStats }}
+                    <div class="space-y-3">
+                        {{ if or (gt (len $root.areaStats) 1) $area.Name }}
+                        <h3 class="text-md font-semibold text-base-content flex items-center gap-2 mt-4">
+                            <span>Area: {{ if $area.Name }}{{ $area.Name }}{{ else }}Default Area{{ end }}</span>
+                            {{ if $area.Description }}<span class="text-xs text-base-content/60 font-normal">({{ $area.Description }}{{ if $area.Path }}, <code class="bg-base-200 px-1 py-0.5 rounded">{{ $area.Path }}</code>{{ end }})</span>{{ else if $area.Path }}<span class="text-xs text-base-content/60 font-normal">(<code class="bg-base-200 px-1 py-0.5 rounded">{{ $area.Path }}</code>)</span>{{ end }}
+                        </h3>
+                        {{ end }}
+                        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                            <!-- Quantities -->
+                            <div class="card bg-base-100 border border-base-200 shadow-sm rounded-2xl">
+                                <div class="card-body p-4 sm:p-5">
+                                    <h4 class="font-bold text-sm text-base-content mb-3 border-b border-base-200 pb-2">Quantities</h4>
+                                    <dl class="space-y-2 text-xs">
+                                        <div class="flex justify-between">
+                                            <dt class="text-base-content/70">Number of Files:</dt>
+                                            <dd class="font-semibold">{{ $area.NumFiles }}</dd>
+                                        </div>
+                                        <div class="flex justify-between">
+                                            <dt class="text-base-content/70">Number of different Files:</dt>
+                                            <dd class="font-semibold">{{ $area.DifferentFiles }}</dd>
+                                        </div>
+                                        {{ if $area.SizeStr }}
+                                        <div class="flex justify-between">
+                                            <dt class="text-base-content/70">Size of Data:</dt>
+                                            <dd class="font-semibold text-primary">{{ $area.SizeStr }}</dd>
+                                        </div>
+                                        {{ end }}
+                                        {{ if $area.NoSizeFiles }}
+                                        <div class="flex justify-between text-base-content/60">
+                                            <dt>Files without size data:</dt>
+                                            <dd><span class="badge badge-neutral badge-xs">{{ $area.NoSizeFiles }}</span></dd>
+                                        </div>
+                                        {{ end }}
+                                    </dl>
+                                </div>
+                            </div>
+
+                            <!-- Pronoms -->
+                            {{ if or $area.Pronoms $area.NoPronomFiles }}
+                            <div class="card bg-base-100 border border-base-200 shadow-sm rounded-2xl">
+                                <div class="card-body p-4 sm:p-5">
+                                    <h4 class="font-bold text-sm text-base-content mb-3 border-b border-base-200 pb-2">Pronoms</h4>
+                                    <ul class="space-y-1.5 text-xs max-h-56 overflow-y-auto pr-1">
+                                        {{ range $pronom, $count := $area.Pronoms }}
+                                        <li class="flex justify-between items-center py-1 border-b border-base-200/50 last:border-0">
+                                            <a href="https://www.nationalarchives.gov.uk/PRONOM/{{ $pronom }}" target="_blank" class="font-mono text-primary hover:underline">{{ $pronom }}</a>
+                                            <span class="badge badge-primary badge-xs font-semibold">{{ $count }}</span>
+                                        </li>
+                                        {{ end }}
+                                        {{ if $area.NoPronomFiles }}
+                                        <li class="flex justify-between items-center py-1 text-base-content/60 italic">
+                                            <span>Without PRONOM</span>
+                                            <span class="badge badge-neutral badge-xs">{{ $area.NoPronomFiles }}</span>
+                                        </li>
+                                        {{ end }}
+                                    </ul>
+                                </div>
+                            </div>
+                            {{ end }}
+
+                            <!-- Mimetypes -->
+                            {{ if or $area.MimeTypes $area.NoMimeTypeFiles }}
+                            <div class="card bg-base-100 border border-base-200 shadow-sm rounded-2xl">
+                                <div class="card-body p-4 sm:p-5">
+                                    <h4 class="font-bold text-sm text-base-content mb-3 border-b border-base-200 pb-2">Mimetypes</h4>
+                                    <ul class="space-y-1.5 text-xs max-h-56 overflow-y-auto pr-1">
+                                        {{ range $mime, $count := $area.MimeTypes }}
+                                        <li class="flex justify-between items-center py-1 border-b border-base-200/50 last:border-0">
+                                            <span class="font-mono text-xs truncate max-w-[75%]" title="{{ $mime }}">{{ $mime }}</span>
+                                            <span class="badge badge-info badge-xs font-semibold">{{ $count }}</span>
+                                        </li>
+                                        {{ end }}
+                                        {{ if $area.NoMimeTypeFiles }}
+                                        <li class="flex justify-between items-center py-1 text-base-content/60 italic">
+                                            <span>Without MIME-Type</span>
+                                            <span class="badge badge-neutral badge-xs">{{ $area.NoMimeTypeFiles }}</span>
+                                        </li>
+                                        {{ end }}
+                                    </ul>
+                                </div>
+                            </div>
+                            {{ end }}
+                        </div>
+                    </div>
+                    {{ else }}
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                        <!-- Quantities -->
+                        <div class="card bg-base-100 border border-base-200 shadow-sm rounded-2xl">
+                            <div class="card-body p-4 sm:p-5">
+                                <h4 class="font-bold text-sm text-base-content mb-3 border-b border-base-200 pb-2">Quantities</h4>
+                                <dl class="space-y-2 text-xs">
+                                    <div class="flex justify-between">
+                                        <dt class="text-base-content/70">Number of Files:</dt>
+                                        <dd class="font-semibold">{{ .numFiles }}</dd>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <dt class="text-base-content/70">Number of different Files:</dt>
+                                        <dd class="font-semibold">{{ .differentFiles }}</dd>
+                                    </div>
+                                    {{ if .size }}
+                                    <div class="flex justify-between">
+                                        <dt class="text-base-content/70">Size of Data:</dt>
+                                        <dd class="font-semibold text-primary">{{ .size }}</dd>
+                                    </div>
+                                    {{ end }}
+                                    {{ if .noSizeFiles }}
+                                    <div class="flex justify-between text-base-content/60">
+                                        <dt>Files without size data:</dt>
+                                        <dd><span class="badge badge-neutral badge-xs">{{ .noSizeFiles }}</span></dd>
+                                    </div>
+                                    {{ end }}
+                                </dl>
                             </div>
                         </div>
 
                         <!-- Pronoms -->
                         {{ if or .pronoms .noPronomFiles }}
-                        <div class="col">
-                            <div class="card h-100 shadow-sm stat-card bg-white">
-                                <div class="card-header bg-white py-3 border-bottom-0">
-                                    <h4 class="h6 fw-bold mb-0 text-dark">Pronoms</h4>
-                                </div>
-                                <div class="card-body pt-0 scrollarea-stats">
-                                    <ul class="list-group list-group-flush small">
-                                        {{ range $pronom, $count := .pronoms }}
-                                        <li class="list-group-item d-flex justify-content-between align-items-center px-0">
-                                            <a href="https://www.nationalarchives.gov.uk/PRONOM/{{ $pronom }}" target="_blank" class="text-decoration-none font-monospace">{{ $pronom }}</a>
-                                            <span class="badge bg-primary rounded-pill">{{ $count }}</span>
-                                        </li>
-                                        {{ end }}
-                                        {{ if .noPronomFiles }}
-                                        <li class="list-group-item d-flex justify-content-between align-items-center px-0 text-muted">
-                                            <em>Without PRONOM</em>
-                                            <span class="badge bg-secondary rounded-pill">{{ .noPronomFiles }}</span>
-                                        </li>
-                                        {{ end }}
-                                    </ul>
-                                </div>
+                        <div class="card bg-base-100 border border-base-200 shadow-sm rounded-2xl">
+                            <div class="card-body p-4 sm:p-5">
+                                <h4 class="font-bold text-sm text-base-content mb-3 border-b border-base-200 pb-2">Pronoms</h4>
+                                <ul class="space-y-1.5 text-xs max-h-56 overflow-y-auto pr-1">
+                                    {{ range $pronom, $count := .pronoms }}
+                                    <li class="flex justify-between items-center py-1 border-b border-base-200/50 last:border-0">
+                                        <a href="https://www.nationalarchives.gov.uk/PRONOM/{{ $pronom }}" target="_blank" class="font-mono text-primary hover:underline">{{ $pronom }}</a>
+                                        <span class="badge badge-primary badge-xs font-semibold">{{ $count }}</span>
+                                    </li>
+                                    {{ end }}
+                                    {{ if .noPronomFiles }}
+                                    <li class="flex justify-between items-center py-1 text-base-content/60 italic">
+                                        <span>Without PRONOM</span>
+                                        <span class="badge badge-neutral badge-xs">{{ .noPronomFiles }}</span>
+                                    </li>
+                                    {{ end }}
+                                </ul>
                             </div>
                         </div>
                         {{ end }}
 
                         <!-- Mimetypes -->
                         {{ if or .mimeTypes .noMimeTypeFiles }}
-                        <div class="col">
-                            <div class="card h-100 shadow-sm stat-card bg-white">
-                                <div class="card-header bg-white py-3 border-bottom-0">
-                                    <h4 class="h6 fw-bold mb-0 text-dark">Mimetypes</h4>
-                                </div>
-                                <div class="card-body pt-0 scrollarea-stats">
-                                    <ul class="list-group list-group-flush small">
-                                        {{ range $mime, $count := .mimeTypes }}
-                                        <li class="list-group-item d-flex justify-content-between align-items-center px-0">
-                                            <span class="font-monospace text-truncate" style="max-width: 80%;">{{ $mime }}</span>
-                                            <span class="badge bg-info text-dark rounded-pill">{{ $count }}</span>
-                                        </li>
-                                        {{ end }}
-                                        {{ if .noMimeTypeFiles }}
-                                        <li class="list-group-item d-flex justify-content-between align-items-center px-0 text-muted">
-                                            <em>Without MIME-Type</em>
-                                            <span class="badge bg-secondary rounded-pill">{{ .noMimeTypeFiles }}</span>
-                                        </li>
-                                        {{ end }}
-                                    </ul>
-                                </div>
-                            </div>
-                        </div>
-                        {{ end }}
-                    </div>
-                </div>
-                {{ end }}
-
-                <!-- Area Stats -->
-                {{ range $area := .areaStats }}
-                <div class="mb-4">
-                    {{ if or (gt (len $root.areaStats) 1) $area.Name }}
-                    <h3 class="h4 fw-bold text-dark mt-3 mb-2">
-                        Area: {{ if $area.Name }}{{ $area.Name }}{{ else }}Default Area{{ end }}
-                        {{ if $area.Description }}<small class="text-muted fs-6 fw-normal">({{ $area.Description }}{{ if $area.Path }}, <code>{{ $area.Path }}</code>{{ end }})</small>{{ else if $area.Path }}<small class="text-muted fs-6 fw-normal">(<code>{{ $area.Path }}</code>)</small>{{ end }}
-                    </h3>
-                    {{ end }}
-                    <div class="row g-3 row-cols-1 row-cols-lg-3">
-                        <!-- Quantities -->
-                        <div class="col">
-                            <div class="card h-100 shadow-sm stat-card bg-white">
-                                <div class="card-header bg-white py-3 border-bottom-0">
-                                    <h4 class="h6 fw-bold mb-0 text-dark">Quantities</h4>
-                                </div>
-                                <div class="card-body pt-0">
-                                    <ul class="list-group list-group-flush small">
-                                        <li class="list-group-item d-flex justify-content-between px-0">
-                                            <span class="text-muted">Number of Files:</span>
-                                            <span class="fw-semibold">{{ $area.NumFiles }}</span>
-                                        </li>
-                                        <li class="list-group-item d-flex justify-content-between px-0">
-                                            <span class="text-muted">Number of different Files:</span>
-                                            <span class="fw-semibold">{{ $area.DifferentFiles }}</span>
-                                        </li>
-                                        {{ if $area.SizeStr }}
-                                        <li class="list-group-item d-flex justify-content-between px-0">
-                                            <span class="text-muted">Size of Data:</span>
-                                            <span class="fw-semibold text-primary">{{ $area.SizeStr }}</span>
-                                        </li>
-                                        {{ end }}
-                                        {{ if $area.NoSizeFiles }}
-                                        <li class="list-group-item d-flex justify-content-between px-0 text-muted">
-                                            <span>Files without size data:</span>
-                                            <span class="badge bg-secondary rounded-pill">{{ $area.NoSizeFiles }}</span>
-                                        </li>
-                                        {{ end }}
-                                    </ul>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Pronoms -->
-                        {{ if or $area.Pronoms $area.NoPronomFiles }}
-                        <div class="col">
-                            <div class="card h-100 shadow-sm stat-card bg-white">
-                                <div class="card-header bg-white py-3 border-bottom-0">
-                                    <h4 class="h6 fw-bold mb-0 text-dark">Pronoms</h4>
-                                </div>
-                                <div class="card-body pt-0 scrollarea-stats">
-                                    <ul class="list-group list-group-flush small">
-                                        {{ range $pronom, $count := $area.Pronoms }}
-                                        <li class="list-group-item d-flex justify-content-between align-items-center px-0">
-                                            <a href="https://www.nationalarchives.gov.uk/PRONOM/{{ $pronom }}" target="_blank" class="text-decoration-none font-monospace">{{ $pronom }}</a>
-                                            <span class="badge bg-primary rounded-pill">{{ $count }}</span>
-                                        </li>
-                                        {{ end }}
-                                        {{ if $area.NoPronomFiles }}
-                                        <li class="list-group-item d-flex justify-content-between align-items-center px-0 text-muted">
-                                            <em>Without PRONOM</em>
-                                            <span class="badge bg-secondary rounded-pill">{{ $area.NoPronomFiles }}</span>
-                                        </li>
-                                        {{ end }}
-                                    </ul>
-                                </div>
-                            </div>
-                        </div>
-                        {{ end }}
-
-                        <!-- Mimetypes -->
-                        {{ if or $area.MimeTypes $area.NoMimeTypeFiles }}
-                        <div class="col">
-                            <div class="card h-100 shadow-sm stat-card bg-white">
-                                <div class="card-header bg-white py-3 border-bottom-0">
-                                    <h4 class="h6 fw-bold mb-0 text-dark">Mimetypes</h4>
-                                </div>
-                                <div class="card-body pt-0 scrollarea-stats">
-                                    <ul class="list-group list-group-flush small">
-                                        {{ range $mime, $count := $area.MimeTypes }}
-                                        <li class="list-group-item d-flex justify-content-between align-items-center px-0">
-                                            <span class="font-monospace text-truncate" style="max-width: 80%;">{{ $mime }}</span>
-                                            <span class="badge bg-info text-dark rounded-pill">{{ $count }}</span>
-                                        </li>
-                                        {{ end }}
-                                        {{ if $area.NoMimeTypeFiles }}
-                                        <li class="list-group-item d-flex justify-content-between align-items-center px-0 text-muted">
-                                            <em>Without MIME-Type</em>
-                                            <span class="badge bg-secondary rounded-pill">{{ $area.NoMimeTypeFiles }}</span>
-                                        </li>
-                                        {{ end }}
-                                    </ul>
-                                </div>
-                            </div>
-                        </div>
-                        {{ end }}
-                    </div>
-                </div>
-                {{ else }}
-                <div class="row g-3 row-cols-1 row-cols-lg-3">
-                    <div class="col">
-                        <div class="card h-100 shadow-sm stat-card bg-white">
-                            <div class="card-header bg-white py-3 border-bottom-0">
-                                <h4 class="h6 fw-bold mb-0 text-dark">Quantities</h4>
-                            </div>
-                            <div class="card-body pt-0">
-                                <ul class="list-group list-group-flush small">
-                                    <li class="list-group-item d-flex justify-content-between px-0">
-                                        <span class="text-muted">Number of Files:</span>
-                                        <span class="fw-semibold">{{ .numFiles }}</span>
-                                    </li>
-                                    <li class="list-group-item d-flex justify-content-between px-0">
-                                        <span class="text-muted">Number of different Files:</span>
-                                        <span class="fw-semibold">{{ .differentFiles }}</span>
-                                    </li>
-                                    {{ if .size }}
-                                    <li class="list-group-item d-flex justify-content-between px-0">
-                                        <span class="text-muted">Size of Data:</span>
-                                        <span class="fw-semibold text-primary">{{ .size }}</span>
-                                    </li>
-                                    {{ end }}
-                                    {{ if .noSizeFiles }}
-                                    <li class="list-group-item d-flex justify-content-between px-0 text-muted">
-                                        <span>Files without size data:</span>
-                                        <span class="badge bg-secondary rounded-pill">{{ .noSizeFiles }}</span>
-                                    </li>
-                                    {{ end }}
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-
-                    {{ if or .pronoms .noPronomFiles }}
-                    <div class="col">
-                        <div class="card h-100 shadow-sm stat-card bg-white">
-                            <div class="card-header bg-white py-3 border-bottom-0">
-                                <h4 class="h6 fw-bold mb-0 text-dark">Pronoms</h4>
-                            </div>
-                            <div class="card-body pt-0 scrollarea-stats">
-                                <ul class="list-group list-group-flush small">
-                                    {{ range $pronom, $count := .pronoms }}
-                                    <li class="list-group-item d-flex justify-content-between align-items-center px-0">
-                                        <a href="https://www.nationalarchives.gov.uk/PRONOM/{{ $pronom }}" target="_blank" class="text-decoration-none font-monospace">{{ $pronom }}</a>
-                                        <span class="badge bg-primary rounded-pill">{{ $count }}</span>
-                                    </li>
-                                    {{ end }}
-                                    {{ if .noPronomFiles }}
-                                    <li class="list-group-item d-flex justify-content-between align-items-center px-0 text-muted">
-                                        <em>Without PRONOM</em>
-                                        <span class="badge bg-secondary rounded-pill">{{ .noPronomFiles }}</span>
-                                    </li>
-                                    {{ end }}
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                    {{ end }}
-
-                    {{ if or .mimeTypes .noMimeTypeFiles }}
-                    <div class="col">
-                        <div class="card h-100 shadow-sm stat-card bg-white">
-                            <div class="card-header bg-white py-3 border-bottom-0">
-                                <h4 class="h6 fw-bold mb-0 text-dark">Mimetypes</h4>
-                            </div>
-                            <div class="card-body pt-0 scrollarea-stats">
-                                <ul class="list-group list-group-flush small">
+                        <div class="card bg-base-100 border border-base-200 shadow-sm rounded-2xl">
+                            <div class="card-body p-4 sm:p-5">
+                                <h4 class="font-bold text-sm text-base-content mb-3 border-b border-base-200 pb-2">Mimetypes</h4>
+                                <ul class="space-y-1.5 text-xs max-h-56 overflow-y-auto pr-1">
                                     {{ range $mime, $count := .mimeTypes }}
-                                    <li class="list-group-item d-flex justify-content-between align-items-center px-0">
-                                        <span class="font-monospace text-truncate" style="max-width: 80%;">{{ $mime }}</span>
-                                        <span class="badge bg-info text-dark rounded-pill">{{ $count }}</span>
+                                    <li class="flex justify-between items-center py-1 border-b border-base-200/50 last:border-0">
+                                        <span class="font-mono text-xs truncate max-w-[75%]" title="{{ $mime }}">{{ $mime }}</span>
+                                        <span class="badge badge-info badge-xs font-semibold">{{ $count }}</span>
                                     </li>
                                     {{ end }}
                                     {{ if .noMimeTypeFiles }}
-                                    <li class="list-group-item d-flex justify-content-between align-items-center px-0 text-muted">
-                                        <em>Without MIME-Type</em>
-                                        <span class="badge bg-secondary rounded-pill">{{ .noMimeTypeFiles }}</span>
+                                    <li class="flex justify-between items-center py-1 text-base-content/60 italic">
+                                        <span>Without MIME-Type</span>
+                                        <span class="badge badge-neutral badge-xs">{{ .noMimeTypeFiles }}</span>
                                     </li>
                                     {{ end }}
                                 </ul>
                             </div>
                         </div>
+                        {{ end }}
                     </div>
                     {{ end }}
                 </div>
-                {{ end }}
-            </div>
+            </main>
         </div>
-    </main>
+    </div>
 
-    <script src="../../static/bootstrapdist/js/bootstrap.bundle.min.js"></script>
+    <!-- Footer -->
+    <footer class="mt-8 text-center text-xs text-base-content/50">
+        <span>gocfl display &bull; OCFL Archive Viewer</span>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="../../static/js/theme.js"></script>
 </body>
 </html>
