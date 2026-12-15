@@ -16,8 +16,8 @@ require (
 	github.com/je4/utils/v2 v2.0.73
 	github.com/ocfl-archive/error v1.0.5
 	github.com/ocfl-archive/filesystem v1.0.20
-	github.com/ocfl-archive/gocfl-extensions v0.0.0-20261215164311-74b4beeb1e88
-	github.com/ocfl-archive/gocfl/v3 v3.0.19
+	github.com/ocfl-archive/gocfl-extensions v0.0.0-20261215170526-7afed522ffc9
+	github.com/ocfl-archive/gocfl/v3 v3.0.20
 	github.com/ocfl-archive/indexer/v3 v3.0.50
 	github.com/rs/zerolog v1.35.1
 	github.com/shirou/gopsutil/v4 v4.26.11
@@ -103,6 +103,7 @@ require (
 	github.com/power-devops/perfstat v0.0.0-20260916203055-22a1a467d9f0 // indirect
 	github.com/quic-go/qpack v0.6.0 // indirect
 	github.com/quic-go/quic-go v0.66.0 // indirect
+	github.com/redis/go-redis/v9 v9.24.1 // indirect
 	github.com/richardlehane/characterize v1.0.0 // indirect
 	github.com/richardlehane/match v1.0.5 // indirect
 	github.com/richardlehane/mscfb v1.0.10 // indirect
@@ -138,6 +139,7 @@ require (
 	go.ub.unibas.ch/cloud/minikvstore v1.0.2 // indirect
 	go.ub.unibas.ch/cloud/miniresolverclient v1.0.5 // indirect
 	go.ub.unibas.ch/cloud/minivaultclient v1.0.16 // indirect
+	go.uber.org/atomic v1.12.0 // indirect
 	go.uber.org/multierr v1.11.0 // indirect
 	go.yaml.in/yaml/v3 v3.0.6 // indirect
 	golang.org/x/arch v0.34.0 // indirect
