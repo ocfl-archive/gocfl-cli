@@ -174,8 +174,8 @@ github.com/ocfl-archive/error v1.0.5 h1:nPidx9HBSiViSDZHfVY8nIabBeOSO5vLFOcUMgt7
 github.com/ocfl-archive/error v1.0.5/go.mod h1:vOwIAdG34QlD9ExXUXu8QSywUKIIMN31ykQ2U0LvOMs=
 github.com/ocfl-archive/filesystem v1.0.20 h1:/a7kj7nYro/d+K0iQH6O/xaMod1I2Lqz1LhIwGMOVGk=
 github.com/ocfl-archive/filesystem v1.0.20/go.mod h1:iV3Q9PsC4GJAG6FTFnMr60BrzN9QXnKm5UnFbRAWE0Q=
-github.com/ocfl-archive/gocfl-extensions v0.0.0-20261212111623-ecbf9b7502e8 h1:lbE0Y5EebXbTJr/YDqzUs8hNL95FJaG48cUBT6hhaQA=
-github.com/ocfl-archive/gocfl-extensions v0.0.0-20261212111623-ecbf9b7502e8/go.mod h1:WUrOGt+/sGQ7aCYqgC9jHQDoEwjpGgl/CSAtFt2Eum0=
+github.com/ocfl-archive/gocfl-extensions v0.0.0-20261215164311-74b4beeb1e88 h1:5d5g9iVea6U3dSihB9uD9O/O0PblN2chszZvf3JLKM0=
+github.com/ocfl-archive/gocfl-extensions v0.0.0-20261215164311-74b4beeb1e88/go.mod h1:WUrOGt+/sGQ7aCYqgC9jHQDoEwjpGgl/CSAtFt2Eum0=
 github.com/ocfl-archive/gocfl/v3 v3.0.19 h1:caG8Ec+XdHY4rU9n9XDsX97NjhLU5uyVIqmUXeUTitU=
 github.com/ocfl-archive/gocfl/v3 v3.0.19/go.mod h1:I50uSeriy9G4GNWYB2YtkUnya6UzpHfr8eAb7QxjGVs=
 github.com/ocfl-archive/indexer/v3 v3.0.50 h1:tW1StEO+N3kV43od+rpbNOCjK9+9jDiaPRGP6PFfl+0=

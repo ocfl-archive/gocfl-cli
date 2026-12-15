@@ -16,7 +16,7 @@ require (
 	github.com/je4/utils/v2 v2.0.73
 	github.com/ocfl-archive/error v1.0.5
 	github.com/ocfl-archive/filesystem v1.0.20
-	github.com/ocfl-archive/gocfl-extensions v0.0.0-20261212111623-ecbf9b7502e8
+	github.com/ocfl-archive/gocfl-extensions v0.0.0-20261215164311-74b4beeb1e88
 	github.com/ocfl-archive/gocfl/v3 v3.0.19
 	github.com/ocfl-archive/indexer/v3 v3.0.50
 	github.com/rs/zerolog v1.35.1
