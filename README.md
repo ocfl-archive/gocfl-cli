@@ -113,6 +113,7 @@ GOCFL supports the following subcommands
 * [extract](docs/extract.md)
 * [extractmeta](docs/extractmeta.md)
 * [display](docs/display.md)
+* [test](docs/test.md) ([latest fixture test report](docs/ocfl_fixture_test_results.md))
 
 There's a [quickstart guide](docs/quickstart.md) available.
 

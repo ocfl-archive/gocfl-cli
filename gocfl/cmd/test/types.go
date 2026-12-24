@@ -37,13 +37,14 @@ type Plan struct {
 }
 
 type Result struct {
-	Kind     string
-	Version  version.OCFLVersion
-	Category Category
-	Name     string
-	Label    string
-	Status   string
-	Detail   string
+	Kind        string
+	Version     version.OCFLVersion
+	Category    Category
+	Name        string
+	Label       string
+	Status      string
+	Diagnostics []string
+	Detail      string
 }
 
 type ReportMeta struct {

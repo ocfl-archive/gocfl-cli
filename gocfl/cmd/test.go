@@ -166,17 +166,18 @@ func doTest(cmd *cobra.Command, args []string) error {
 			})
 			continue
 		}
-		if err := runner.RunValidation(fixture); err != nil {
+		if diags, err := runner.RunValidation(fixture); err != nil {
 			fmt.Printf("FAIL [validation] %s: %v\n", label, err)
 			failed++
 			results = append(results, fixturetest.Result{
-				Kind:     "validation",
-				Version:  fixture.Version,
-				Category: fixture.Category,
-				Name:     fixture.Name,
-				Label:    label,
-				Status:   "FAIL",
-				Detail:   err.Error(),
+				Kind:        "validation",
+				Version:     fixture.Version,
+				Category:    fixture.Category,
+				Name:        fixture.Name,
+				Label:       label,
+				Status:      "FAIL",
+				Diagnostics: diags,
+				Detail:      err.Error(),
 			})
 		} else {
 			fmt.Printf("PASS [validation] %s\n", label)
@@ -186,13 +187,14 @@ func doTest(cmd *cobra.Command, args []string) error {
 				detail = "classification exception: OCFL Base16 digests are case-insensitive"
 			}
 			results = append(results, fixturetest.Result{
-				Kind:     "validation",
-				Version:  fixture.Version,
-				Category: fixture.Category,
-				Name:     fixture.Name,
-				Label:    label,
-				Status:   "PASS",
-				Detail:   detail,
+				Kind:        "validation",
+				Version:     fixture.Version,
+				Category:    fixture.Category,
+				Name:        fixture.Name,
+				Label:       label,
+				Status:      "PASS",
+				Diagnostics: diags,
+				Detail:      detail,
 			})
 		}
 	}
@@ -214,53 +216,57 @@ func doTest(cmd *cobra.Command, args []string) error {
 				})
 				continue
 			}
-			if err := runner.RunContent(fixture); err != nil {
+			if diags, err := runner.RunContent(fixture); err != nil {
 				fmt.Printf("FAIL [content/create-and-extract] %s: %v\n", label, err)
 				failed++
 				results = append(results, fixturetest.Result{
-					Kind:     "content/create-and-extract",
-					Version:  fixture.Version,
-					Category: fixturetest.Category("content"),
-					Name:     fixture.Name,
-					Label:    label,
-					Status:   "FAIL",
-					Detail:   err.Error(),
+					Kind:        "content/create-and-extract",
+					Version:     fixture.Version,
+					Category:    fixturetest.Category("content"),
+					Name:        fixture.Name,
+					Label:       label,
+					Status:      "FAIL",
+					Diagnostics: diags,
+					Detail:      err.Error(),
 				})
 			} else {
 				fmt.Printf("PASS [content/create-and-extract] %s\n", label)
 				passed++
 				results = append(results, fixturetest.Result{
-					Kind:     "content/create-and-extract",
-					Version:  fixture.Version,
-					Category: fixturetest.Category("content"),
-					Name:     fixture.Name,
-					Label:    label,
-					Status:   "PASS",
+					Kind:        "content/create-and-extract",
+					Version:     fixture.Version,
+					Category:    fixturetest.Category("content"),
+					Name:        fixture.Name,
+					Label:       label,
+					Status:      "PASS",
+					Diagnostics: diags,
 				})
 			}
-			refRan, refErr := runner.RunReference(fixture)
+			refRan, refDiags, refErr := runner.RunReference(fixture)
 			if refErr != nil {
 				fmt.Printf("FAIL [content/reference-extract] %s: %v\n", label, refErr)
 				failed++
 				results = append(results, fixturetest.Result{
-					Kind:     "content/reference-extract",
-					Version:  fixture.Version,
-					Category: fixturetest.Category("content"),
-					Name:     fixture.Name,
-					Label:    label,
-					Status:   "FAIL",
-					Detail:   refErr.Error(),
+					Kind:        "content/reference-extract",
+					Version:     fixture.Version,
+					Category:    fixturetest.Category("content"),
+					Name:        fixture.Name,
+					Label:       label,
+					Status:      "FAIL",
+					Diagnostics: refDiags,
+					Detail:      refErr.Error(),
 				})
 			} else if refRan {
 				fmt.Printf("PASS [content/reference-extract] %s\n", label)
 				passed++
 				results = append(results, fixturetest.Result{
-					Kind:     "content/reference-extract",
-					Version:  fixture.Version,
-					Category: fixturetest.Category("content"),
-					Name:     fixture.Name,
-					Label:    label,
-					Status:   "PASS",
+					Kind:        "content/reference-extract",
+					Version:     fixture.Version,
+					Category:    fixturetest.Category("content"),
+					Name:        fixture.Name,
+					Label:       label,
+					Status:      "PASS",
+					Diagnostics: refDiags,
 				})
 			}
 		}

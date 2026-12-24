@@ -114,24 +114,39 @@ func FormatMarkdownReport(meta ReportMeta, results []Result, passed, failed, ski
 	}
 	if len(failures) > 0 {
 		b.WriteString("## Failures\n\n")
-		b.WriteString("| Type | Fixture | Details |\n")
-		b.WriteString("| --- | --- | --- |\n")
+		b.WriteString("| Type | Fixture | Diagnostics | Details |\n")
+		b.WriteString("| --- | --- | --- | --- |\n")
 		for _, f := range failures {
-			fmt.Fprintf(&b, "| `%s` | `%s` | %s |\n", f.Kind, escapeMarkdownCell(f.Label), escapeMarkdownCell(f.Detail))
+			fmt.Fprintf(&b, "| `%s` | `%s` | %s | %s |\n", f.Kind, escapeMarkdownCell(f.Label), formatDiagnosticsCell(f.Diagnostics), escapeMarkdownCell(f.Detail))
 		}
 		b.WriteString("\n")
 	}
 
 	b.WriteString("## Detailed Results\n\n")
-	b.WriteString("| Status | Type | Fixture | Details |\n")
-	b.WriteString("| --- | --- | --- | --- |\n")
+	b.WriteString("| Status | Type | Fixture | Diagnostics | Details |\n")
+	b.WriteString("| --- | --- | --- | --- | --- |\n")
 	for _, r := range results {
 		detail := escapeMarkdownCell(r.Detail)
-		fmt.Fprintf(&b, "| %s | `%s` | `%s` | %s |\n", r.Status, r.Kind, escapeMarkdownCell(r.Label), detail)
+		fmt.Fprintf(&b, "| %s | `%s` | `%s` | %s | %s |\n", r.Status, r.Kind, escapeMarkdownCell(r.Label), formatDiagnosticsCell(r.Diagnostics), detail)
 	}
 	b.WriteString("\n")
 
 	return b.String()
+}
+
+func formatDiagnosticsCell(codes []string) string {
+	if len(codes) == 0 {
+		return ""
+	}
+	formatted := make([]string, 0, len(codes))
+	for _, code := range codes {
+		code = escapeMarkdownCell(code)
+		if code == "" {
+			continue
+		}
+		formatted = append(formatted, "`"+code+"`")
+	}
+	return strings.Join(formatted, ", ")
 }
 
 func escapeMarkdownCell(s string) string {

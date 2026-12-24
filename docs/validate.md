@@ -32,8 +32,11 @@ Global Flags:
       --s3-secret-access-key string   Secret Access Key for S3 Buckets
 ```
 
-## Fixtures (OCFL 1.1)
-Evalution of the [OCFL fixtures](https://github.com/OCFL/fixtures/tree/main/1.1) result in the following output:
+## Fixtures (OCFL 1.0 and 1.1)
+
+See [`gocfl test`](test.md) for running the OCFL fixture suite directly against a local folder, `.zip` archive, or GitHub `.zip` URL, and [OCFL Fixture Test Results](ocfl_fixture_test_results.md) for the latest full report (168/168 passed for `OCFL/fixtures` `1.1.1`).
+
+Legacy OCFL 1.1 output snapshots:
 
 * [Bad Objects](bad-objects.txt)
 * [Warn Objects](warn-objects.txt)

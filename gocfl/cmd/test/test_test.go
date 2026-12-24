@@ -205,6 +205,22 @@ func TestIsHTTPURL(t *testing.T) {
 	}
 }
 
+func TestDiagnosticCodes(t *testing.T) {
+	diagnostics := []*validation.Error{
+		nil,
+		{Code: "W004"},
+		{Code: "E003"},
+		{Code: "W004"},
+		{Code: " "},
+		{Code: "E001"},
+	}
+	want := []string{"E001", "E003", "W004"}
+	got := diagnosticCodes(diagnostics)
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("diagnosticCodes() = %v, want %v", got, want)
+	}
+}
+
 func TestFormatMarkdownReport(t *testing.T) {
 	meta := ReportMeta{
 		GeneratedAt: time.Date(2026, 12, 24, 12, 0, 0, 0, time.UTC),
@@ -215,8 +231,8 @@ func TestFormatMarkdownReport(t *testing.T) {
 		SkipContent: false,
 	}
 	results := []Result{
-		{Kind: "validation", Version: version.V11, Category: CategoryGood, Name: "minimal", Label: "1.1/good/minimal", Status: "PASS"},
-		{Kind: "validation", Version: version.V11, Category: CategoryBad, Name: "E001_bad", Label: "1.1/bad/E001_bad", Status: "FAIL", Detail: "missing E001 | line1\nline2"},
+		{Kind: "validation", Version: version.V11, Category: CategoryGood, Name: "minimal", Label: "1.1/good/minimal", Status: "PASS", Diagnostics: []string{"W004"}},
+		{Kind: "validation", Version: version.V11, Category: CategoryBad, Name: "E001_bad", Label: "1.1/bad/E001_bad", Status: "FAIL", Diagnostics: []string{"E003", "W001"}, Detail: "missing E001 | line1\nline2"},
 		{Kind: "content/create-and-extract", Version: version.V11, Category: Category("content"), Name: "cf1", Label: "1.1/content/cf1", Status: "SKIP", Detail: "filtered out"},
 	}
 
@@ -230,8 +246,11 @@ func TestFormatMarkdownReport(t *testing.T) {
 		"| 3 | 1 | 1 | 1 |",
 		"### Breakdown by Suite",
 		"## Failures",
-		"missing E001 \\| line1 line2",
+		"| Type | Fixture | Diagnostics | Details |",
+		"| `validation` | `1.1/bad/E001_bad` | `E003`, `W001` | missing E001 \\| line1 line2 |",
 		"## Detailed Results",
+		"| Status | Type | Fixture | Diagnostics | Details |",
+		"| PASS | `validation` | `1.1/good/minimal` | `W004` |  |",
 	} {
 		if !strings.Contains(report, want) {
 			t.Errorf("report missing %q:\n%s", want, report)

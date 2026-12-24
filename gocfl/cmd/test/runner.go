@@ -29,7 +29,7 @@ type Runner struct {
 	ExtensionParams map[string]string
 }
 
-func (r *Runner) RunValidation(fixture Fixture) error {
+func (r *Runner) RunValidation(fixture Fixture) ([]string, error) {
 	r.Logger.ClearValidationErrors()
 	defer r.Logger.ClearValidationErrors()
 
@@ -39,7 +39,7 @@ func (r *Runner) RunValidation(fixture Fixture) error {
 
 	objFsys, err := writefs.Sub(r.FixtureFS, fixture.Path)
 	if err != nil {
-		return errors.Wrapf(err, "cannot open ocfl filesystem '%s'", fixture.Path)
+		return nil, errors.Wrapf(err, "cannot open ocfl filesystem '%s'", fixture.Path)
 	}
 
 	var failures []string
@@ -70,12 +70,13 @@ func (r *Runner) RunValidation(fixture Fixture) error {
 		}
 	}
 	diagnostics = append(diagnostics, r.collectValidationDiagnostics()...)
+	codes := diagnosticCodes(diagnostics)
 
 	failures = append(failures, FixtureDiagnosticFailures(fixture, diagnostics)...)
 	if len(failures) > 0 {
-		return errors.New(strings.Join(failures, "; "))
+		return codes, errors.New(strings.Join(failures, "; "))
 	}
-	return nil
+	return codes, nil
 }
 
 func (r *Runner) collectValidationDiagnostics() []*validation.Error {
@@ -84,13 +85,33 @@ func (r *Runner) collectValidationDiagnostics() []*validation.Error {
 	return diagnostics
 }
 
-func (r *Runner) RunContent(fixture ContentFixture) error {
+func diagnosticCodes(diagnostics []*validation.Error) []string {
+	seen := make(map[string]bool, len(diagnostics))
+	var codes []string
+	for _, diagnostic := range diagnostics {
+		if diagnostic == nil {
+			continue
+		}
+		code := strings.TrimSpace(string(diagnostic.Code))
+		if code == "" || seen[code] {
+			continue
+		}
+		seen[code] = true
+		codes = append(codes, code)
+	}
+	sort.Strings(codes)
+	return codes
+}
+
+func (r *Runner) RunContent(fixture ContentFixture) (codes []string, err error) {
 	r.Logger.ClearValidationErrors()
-	defer r.Logger.ClearValidationErrors()
+	defer func() {
+		codes = diagnosticCodes(r.collectValidationDiagnostics())
+	}()
 
 	tmpDir, err := os.MkdirTemp("", "gocfl-fixture-*")
 	if err != nil {
-		return errors.Wrap(err, "cannot create temp dir")
+		return nil, errors.Wrap(err, "cannot create temp dir")
 	}
 	defer func() {
 		_ = os.RemoveAll(tmpDir)
@@ -99,11 +120,11 @@ func (r *Runner) RunContent(fixture ContentFixture) error {
 	storageDir := writefs.RealPath(r.VFS, filepath.Join(tmpDir, "storage"))
 	_storageFS, err := writefs.SubCreate(r.VFS, storageDir)
 	if err != nil {
-		return errors.Wrapf(err, "cannot create temp storage fs '%s'", storageDir)
+		return nil, errors.Wrapf(err, "cannot create temp storage fs '%s'", storageDir)
 	}
 	storageFS, ok := _storageFS.(appendfs.FS)
 	if !ok {
-		return errors.Errorf("temp storage filesystem '%s' is not writeable", storageDir)
+		return nil, errors.Errorf("temp storage filesystem '%s' is not writeable", storageDir)
 	}
 	defer func() {
 		_ = writefs.Close(storageFS)
@@ -111,7 +132,7 @@ func (r *Runner) RunContent(fixture ContentFixture) error {
 
 	sr, err := ocfl.InitStorageRoot(r.Ctx, storageFS, nil, fixture.Version, checksum.DigestSHA512, r.ExtensionParams, r.Logger)
 	if err != nil {
-		return errors.Wrap(err, "cannot init temp storage root")
+		return nil, errors.Wrap(err, "cannot init temp storage root")
 	}
 	defer func() {
 		_ = sr.Close()
@@ -120,11 +141,11 @@ func (r *Runner) RunContent(fixture ContentFixture) error {
 	objectID := "fixture-" + fixture.Name
 	objectFolder, err := sr.IdToFolder(objectID)
 	if err != nil {
-		return errors.Wrapf(err, "cannot map object id '%s' to folder", objectID)
+		return nil, errors.Wrapf(err, "cannot map object id '%s' to folder", objectID)
 	}
 	objectWriteFS, objCloser, err := appendfs.Sub(sr.GetWriteFS(), objectFolder)
 	if err != nil {
-		return errors.Wrapf(err, "cannot open object write fs for '%s'", objectID)
+		return nil, errors.Wrapf(err, "cannot open object write fs for '%s'", objectID)
 	}
 	defer func() {
 		_ = objCloser.Close()
@@ -132,7 +153,7 @@ func (r *Runner) RunContent(fixture ContentFixture) error {
 
 	obj, err := ocfl.InitObject(r.Ctx, objectWriteFS, nil, fixture.Version, objectID, checksum.DigestSHA512, r.ExtensionParams, r.Logger)
 	if err != nil {
-		return errors.Wrapf(err, "cannot init object '%s'", objectID)
+		return nil, errors.Wrapf(err, "cannot init object '%s'", objectID)
 	}
 	objClosed := false
 	defer func() {
@@ -145,36 +166,36 @@ func (r *Runner) RunContent(fixture ContentFixture) error {
 		versionPath := path.Join(fixture.Path, versionName)
 		sourceFS, err := writefs.Sub(r.FixtureFS, versionPath)
 		if err != nil {
-			return errors.Wrapf(err, "phase=%s/source: cannot open '%s'", versionName, versionPath)
+			return nil, errors.Wrapf(err, "phase=%s/source: cannot open '%s'", versionName, versionPath)
 		}
 		writer, err := obj.StartUpdate("fixture "+versionName, "gocfl fixtures", "mailto:fixtures@example.org", true)
 		if err != nil {
-			return errors.Wrapf(err, "phase=%s/start-update", versionName)
+			return nil, errors.Wrapf(err, "phase=%s/start-update", versionName)
 		}
 		addErr := writer.AddFolder(sourceFS, false, "")
 		closeErr := writer.Close()
 		if addErr != nil {
-			return errors.Wrapf(addErr, "phase=%s/add-folder", versionName)
+			return nil, errors.Wrapf(addErr, "phase=%s/add-folder", versionName)
 		}
 		if closeErr != nil {
-			return errors.Wrapf(closeErr, "phase=%s/update-close", versionName)
+			return nil, errors.Wrapf(closeErr, "phase=%s/update-close", versionName)
 		}
 	}
 
 	if err := obj.Close(); err != nil {
 		objClosed = true
-		return errors.Wrap(err, "phase=object-close")
+		return nil, errors.Wrap(err, "phase=object-close")
 	}
 	objClosed = true
 
 	readObjPath := writefs.RealPath(r.VFS, filepath.Join(tmpDir, "storage", filepath.FromSlash(objectFolder)))
 	readObjFS, err := writefs.Sub(r.VFS, readObjPath)
 	if err != nil {
-		return errors.Wrapf(err, "phase=reload/filesystem: '%s'", readObjPath)
+		return nil, errors.Wrapf(err, "phase=reload/filesystem: '%s'", readObjPath)
 	}
 	loaded, err := ocfl.LoadObject(r.Ctx, readObjFS, r.ExtensionParams, r.Logger)
 	if err != nil {
-		return errors.Wrap(err, "phase=reload")
+		return nil, errors.Wrap(err, "phase=reload")
 	}
 	defer func() {
 		_ = loaded.Close()
@@ -182,13 +203,13 @@ func (r *Runner) RunContent(fixture ContentFixture) error {
 
 	for _, versionName := range fixture.Versions {
 		if err := r.extractFixtureVersion(loaded, tmpDir, versionName); err != nil {
-			return err
+			return nil, err
 		}
 	}
-	return nil
+	return nil, nil
 }
 
-func (r *Runner) RunReference(fixture ContentFixture) (bool, error) {
+func (r *Runner) RunReference(fixture ContentFixture) (ran bool, codes []string, err error) {
 	// The upstream README documents cf1 -> of1 and equal-name mappings.
 	objectName := fixture.Name
 	if fixture.Name == "cf1" {
@@ -204,15 +225,17 @@ func (r *Runner) RunReference(fixture ContentFixture) (bool, error) {
 		}
 	}
 	if objectPath == "" {
-		return false, nil
+		return false, nil, nil
 	}
 
 	r.Logger.ClearValidationErrors()
-	defer r.Logger.ClearValidationErrors()
+	defer func() {
+		codes = diagnosticCodes(r.collectValidationDiagnostics())
+	}()
 
 	tmpDir, err := os.MkdirTemp("", "gocfl-ref-fixture-*")
 	if err != nil {
-		return true, errors.Wrap(err, "cannot create temp dir")
+		return true, nil, errors.Wrap(err, "cannot create temp dir")
 	}
 	defer func() {
 		_ = os.RemoveAll(tmpDir)
@@ -220,11 +243,11 @@ func (r *Runner) RunReference(fixture ContentFixture) (bool, error) {
 
 	objFS, err := writefs.Sub(r.FixtureFS, objectPath)
 	if err != nil {
-		return true, errors.Wrapf(err, "phase=reference-filesystem: '%s'", objectPath)
+		return true, nil, errors.Wrapf(err, "phase=reference-filesystem: '%s'", objectPath)
 	}
 	obj, err := ocfl.LoadObject(r.Ctx, objFS, r.ExtensionParams, r.Logger)
 	if err != nil {
-		return true, errors.Wrap(err, "phase=reference-load")
+		return true, nil, errors.Wrap(err, "phase=reference-load")
 	}
 	defer func() {
 		_ = obj.Close()
@@ -237,10 +260,10 @@ func (r *Runner) RunReference(fixture ContentFixture) (bool, error) {
 	sort.Strings(versionNames)
 	for _, versionName := range versionNames {
 		if err := r.extractFixtureVersion(obj, tmpDir, versionName); err != nil {
-			return true, err
+			return true, nil, err
 		}
 	}
-	return true, nil
+	return true, nil, nil
 }
 
 func (r *Runner) extractFixtureVersion(obj object.Object, tmpDir, versionName string) error {
