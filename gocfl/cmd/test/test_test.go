@@ -141,8 +141,10 @@ func TestFixtureDiagnosticFailures(t *testing.T) {
 		{name: "warning with error", fixture: Fixture{Category: CategoryWarn, Name: "W001_example"}, codes: []validation.ErrorCode{"W001", "E001"}, wantErrors: 1},
 		{name: "bad with extra errors and warnings", fixture: Fixture{Category: CategoryBad, Name: "E001_E003_example"}, codes: []validation.ErrorCode{"E001", "E003", "E060", "W001"}},
 		{name: "missing second code", fixture: Fixture{Category: CategoryBad, Name: "E001_E003_example"}, codes: []validation.ErrorCode{"E001", "E060"}, wantErrors: 1},
-		{name: "case-only digest fixture is not an error", fixture: Fixture{Category: CategoryBad, Name: "E050_manifest_digest_wrong_case"}},
-		{name: "case-only digest fixture rejects errors", fixture: Fixture{Category: CategoryBad, Name: "E050_manifest_digest_wrong_case"}, codes: []validation.ErrorCode{"E050"}, wantErrors: 1},
+		{name: "case-only digest fixture requires E050", fixture: Fixture{Category: CategoryBad, Name: "E050_manifest_digest_wrong_case"}, codes: []validation.ErrorCode{"E050"}},
+		{name: "case-only digest fixture fails without E050", fixture: Fixture{Category: CategoryBad, Name: "E050_manifest_digest_wrong_case"}, wantErrors: 1},
+		{name: "main warn fixture W007_spec-ex-diff-paths", fixture: Fixture{Category: CategoryWarn, Name: "W007_spec-ex-diff-paths"}, codes: []validation.ErrorCode{"W007"}},
+		{name: "main warn fixture W009_spec-ex-minimal", fixture: Fixture{Category: CategoryWarn, Name: "W009_spec-ex-minimal"}, codes: []validation.ErrorCode{"W009"}},
 		{name: "no expected prefix", fixture: Fixture{Category: CategoryBad, Name: "unexpected"}, codes: []validation.ErrorCode{"E001"}, wantErrors: 1},
 	}
 	for _, test := range tests {

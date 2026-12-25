@@ -59,9 +59,8 @@ Non-directory entries (such as `README.md`) are skipped.
 Each object fixture is loaded and validated with `ocfl.LoadObject` and `GetValidator().Validate()`:
 
 - **`good`**: Must load and validate without errors or warnings.
-- **`warn`**: Must load and validate without errors and report every warning code (`Wxxx`) prefixed in the folder name.
-- **`bad`**: Must report every error code (`Exxx`) prefixed in the folder name (or fail to load when the fixture cannot be parsed).
-- **Classification exception**: `bad/E050_manifest_digest_wrong_case` (in both OCFL 1.0 and 1.1) differs only in hexadecimal letter case. Because OCFL Base16 digests are case-insensitive, the test records this exception and requires no error diagnostics.
+- **`warn`**: Must load and validate without errors and report every warning code (`Wxxx`) prefixed in the folder name (including newer `main` fixtures such as `W007_spec-ex-diff-paths` and `W009_spec-ex-minimal`).
+- **`bad`**: Must report every error code (`Exxx`) prefixed in the folder name (or fail to load when the fixture cannot be parsed), including `E050_manifest_digest_wrong_case` (case-exact state-to-manifest digest key matching).
 
 ### Content Tests
 

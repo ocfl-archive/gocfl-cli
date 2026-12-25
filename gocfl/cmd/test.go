@@ -182,10 +182,6 @@ func doTest(cmd *cobra.Command, args []string) error {
 		} else {
 			fmt.Printf("PASS [validation] %s\n", label)
 			passed++
-			detail := ""
-			if fixturetest.IsCaseOnlyDigestFixture(fixture) {
-				detail = "classification exception: OCFL Base16 digests are case-insensitive"
-			}
 			results = append(results, fixturetest.Result{
 				Kind:        "validation",
 				Version:     fixture.Version,
@@ -194,7 +190,6 @@ func doTest(cmd *cobra.Command, args []string) error {
 				Label:       label,
 				Status:      "PASS",
 				Diagnostics: diags,
-				Detail:      detail,
 			})
 		}
 	}

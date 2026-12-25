@@ -33,10 +33,6 @@ func (r *Runner) RunValidation(fixture Fixture) ([]string, error) {
 	r.Logger.ClearValidationErrors()
 	defer r.Logger.ClearValidationErrors()
 
-	if IsCaseOnlyDigestFixture(fixture) {
-		r.Logger.Info().Msgf("fixture classification exception for %s: OCFL Base16 digests are case-insensitive", fixture.Name)
-	}
-
 	objFsys, err := writefs.Sub(r.FixtureFS, fixture.Path)
 	if err != nil {
 		return nil, errors.Wrapf(err, "cannot open ocfl filesystem '%s'", fixture.Path)
@@ -46,7 +42,7 @@ func (r *Runner) RunValidation(fixture Fixture) ([]string, error) {
 	obj, loadErr := ocfl.LoadObject(r.Ctx, objFsys, r.ExtensionParams, r.Logger)
 	diagnostics := r.collectValidationDiagnostics()
 	if loadErr != nil {
-		if fixture.Category != CategoryBad || IsCaseOnlyDigestFixture(fixture) {
+		if fixture.Category != CategoryBad {
 			failures = append(failures, fmt.Sprintf("unexpected load error: %v", loadErr))
 		}
 	}
@@ -317,19 +313,9 @@ func FixtureDiagnosticFailures(fixture Fixture, diagnostics []*validation.Error)
 		}
 		failures = append(failures, missingExpectedFixtureCodes(fixture.Name, 'W', actualCodes)...)
 	case CategoryBad:
-		if IsCaseOnlyDigestFixture(fixture) {
-			if errorsFound {
-				failures = append(failures, "case-only hexadecimal digest differences must not produce error diagnostics")
-			}
-		} else {
-			failures = append(failures, missingExpectedFixtureCodes(fixture.Name, 'E', actualCodes)...)
-		}
+		failures = append(failures, missingExpectedFixtureCodes(fixture.Name, 'E', actualCodes)...)
 	}
 	return failures
-}
-
-func IsCaseOnlyDigestFixture(fixture Fixture) bool {
-	return fixture.Category == CategoryBad && fixture.Name == "E050_manifest_digest_wrong_case"
 }
 
 func missingExpectedFixtureCodes(name string, severity byte, actual map[validation.ErrorCode]bool) []string {
