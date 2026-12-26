@@ -15,8 +15,7 @@ import (
 	"github.com/ocfl-archive/gocfl-cli/config"
 	"github.com/ocfl-archive/gocfl-cli/info"
 	"github.com/ocfl-archive/gocfl-cli/internal"
-	"github.com/ocfl-archive/gocfl-extensions/pkg/extension/ext_NNNN_indexer"
-	"github.com/ocfl-archive/gocfl-extensions/pkg/extension/ext_NNNN_thumbnail"
+	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/extension"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/util"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/version"
@@ -205,23 +204,9 @@ func initConfig() {
 		}
 
 		consoleLogger := zerolog.New(zerolog.ConsoleWriter{Out: os.Stderr})
-		if conf.Autoconfig {
-			thumbMiniConfig, err := ext_NNNN_thumbnail.Autoconfig(conf.Thumbnail, map[string]string{}, &consoleLogger)
-			if err != nil {
-				log.Fatal().Err(err).Msg("cannot autoconfig thumbnail")
-			}
-			for k, v := range thumbMiniConfig {
-				miniConfig["thumbnail."+k] = v
-			}
-		}
-		if conf.Indexer != nil && conf.Indexer.Optimize {
-			indexerMiniConfig, err := ext_NNNN_indexer.Autoconfig(conf.Indexer, nil)
-			if err != nil {
-				log.Fatal().Err(err).Msg("cannot optimize indexer")
-			}
-			for k, v := range indexerMiniConfig {
-				miniConfig["indexer."+k] = v
-			}
+		ocflConsoleLogger := ocfl.NewOCFLLogger(context.Background(), &consoleLogger, nil, version.Default, nil)
+		if err := runExtensionsAutoconfig(miniConfig, ocflConsoleLogger); err != nil {
+			log.Fatal().Err(err).Msg("cannot autoconfig extensions")
 		}
 
 		var archiveErrs []*archiveerror.Error

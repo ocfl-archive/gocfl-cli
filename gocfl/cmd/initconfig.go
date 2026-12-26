@@ -9,13 +9,17 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"emperror.dev/errors"
 	"github.com/BurntSushi/toml"
 	"github.com/ocfl-archive/filesystem/pkg/writefs"
 	"github.com/ocfl-archive/gocfl-cli/internal"
+	"github.com/ocfl-archive/gocfl-extensions/pkg/extension/ext_NNNN_indexer"
 	"github.com/ocfl-archive/gocfl-extensions/pkg/extension/ext_NNNN_thumbnail"
+	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/extension"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/util"
+	"github.com/ocfl-archive/gocfl/v3/pkg/ocfllogger"
 	"github.com/spf13/cobra"
 	"go.ub.unibas.ch/config/pkg/types"
 )
@@ -126,6 +130,175 @@ func promptConfigFolder(in io.Reader, out io.Writer) (string, error) {
 	default:
 		return choice, nil
 	}
+}
+
+func extensionConfigPrefix(extName string) string {
+	switch extName {
+	case ext_NNNN_thumbnail.ThumbnailName:
+		return "thumbnail"
+	case ext_NNNN_indexer.IndexerName:
+		return "indexer"
+	default:
+		return extName
+	}
+}
+
+func parseStringSliceValue(val string) []string {
+	trimmed := strings.TrimSpace(val)
+	if trimmed == "" || trimmed == "[]" {
+		return nil
+	}
+	if strings.HasPrefix(trimmed, "[") && strings.HasSuffix(trimmed, "]") {
+		inner := strings.TrimSpace(trimmed[1 : len(trimmed)-1])
+		if inner == "" {
+			return nil
+		}
+		return strings.Fields(inner)
+	}
+	return []string{trimmed}
+}
+
+func applyExtensionMiniConfig(prefix string, raw map[string]string, target types.MiniConfig) {
+	for k, v := range raw {
+		if prefix == "thumbnail" && (strings.HasSuffix(k, ".mime") || strings.HasSuffix(k, ".pronoms")) {
+			sliceVal := parseStringSliceValue(v)
+			if len(sliceVal) == 0 {
+				continue
+			}
+			target[prefix+"."+k] = sliceVal
+			continue
+		}
+		switch v {
+		case "true":
+			target[prefix+"."+k] = true
+		case "false":
+			target[prefix+"."+k] = false
+		default:
+			target[prefix+"."+k] = v
+		}
+	}
+}
+
+func applyThumbnailConfig(thumbConf *ext_NNNN_thumbnail.ConfigThumbnail, raw map[string]string) {
+	if thumbConf == nil {
+		return
+	}
+	if thumbConf.Function == nil {
+		thumbConf.Function = map[string]*ext_NNNN_thumbnail.ConfigThumbnailFunction{}
+	}
+	for k, v := range raw {
+		parts := strings.SplitN(k, ".", 3)
+		if len(parts) != 3 || parts[0] != "function" {
+			continue
+		}
+		fnKey := parts[1]
+		field := parts[2]
+		fn := thumbConf.Function[fnKey]
+		if fn == nil {
+			fn = &ext_NNNN_thumbnail.ConfigThumbnailFunction{}
+			thumbConf.Function[fnKey] = fn
+		}
+		switch field {
+		case "command":
+			fn.Command = v
+		case "id":
+			fn.ID = v
+		case "title":
+			fn.Title = v
+		case "pronoms":
+			fn.Pronoms = parseStringSliceValue(v)
+		case "mime":
+			fn.Mime = parseStringSliceValue(v)
+		case "timeout":
+			if d, err := time.ParseDuration(v); err == nil {
+				fn.Timeout = types.Duration(d)
+			}
+		}
+	}
+}
+
+func runExtensionsAutoconfig(target types.MiniConfig, log ocfllogger.OCFLLogger) error {
+	if conf.Indexer != nil && conf.Indexer.Optimize {
+		ext_NNNN_indexer.Init(conf.Indexer, false, log)
+	}
+	for reg, err := range extension.GetRegisteredExtensions(log) {
+		if err != nil {
+			return errors.Wrap(err, "cannot get registered extensions")
+		}
+		ac, ok := reg.Extension.(extension.Autoconfigurable)
+		if !ok {
+			continue
+		}
+		shouldRun := conf.Autoconfig
+		if reg.Name == ext_NNNN_indexer.IndexerName {
+			shouldRun = conf.Indexer != nil && conf.Indexer.Optimize
+		}
+		if !shouldRun {
+			continue
+		}
+		vals, err := ac.Autoconfig(log)
+		if err != nil {
+			return errors.Wrapf(err, "cannot autoconfig extension %s", reg.Name)
+		}
+		if len(vals) == 0 {
+			continue
+		}
+		prefix := extensionConfigPrefix(reg.Name)
+		applyExtensionMiniConfig(prefix, vals, target)
+	}
+	return nil
+}
+
+func runExtensionsInitConfig(scriptFolder string, initScripts bool, target types.MiniConfig, log ocfllogger.OCFLLogger) error {
+	if conf.Indexer != nil {
+		ext_NNNN_indexer.Init(conf.Indexer, false, log)
+	}
+	for reg, err := range extension.GetRegisteredExtensions(log) {
+		if err != nil {
+			return errors.Wrap(err, "cannot get registered extensions")
+		}
+		var vals map[string]string
+		if initScripts {
+			if ic, ok := reg.Extension.(extension.InitializableConfig); ok {
+				vals, err = ic.InitConfig(scriptFolder, log)
+				if err != nil {
+					return errors.Wrapf(err, "cannot init extension %s", reg.Name)
+				}
+			}
+		}
+		if vals == nil {
+			ac, ok := reg.Extension.(extension.Autoconfigurable)
+			if !ok {
+				continue
+			}
+			shouldRun := conf.Autoconfig
+			switch reg.Name {
+			case ext_NNNN_indexer.IndexerName:
+				shouldRun = conf.Indexer != nil && conf.Indexer.Optimize
+			case ext_NNNN_thumbnail.ThumbnailName:
+				shouldRun = conf.Autoconfig || !initScripts
+			}
+			if !shouldRun {
+				continue
+			}
+			vals, err = ac.Autoconfig(log)
+			if err != nil {
+				return errors.Wrapf(err, "cannot autoconfig extension %s", reg.Name)
+			}
+		}
+		if len(vals) == 0 {
+			continue
+		}
+		prefix := extensionConfigPrefix(reg.Name)
+		applyExtensionMiniConfig(prefix, vals, target)
+		if reg.Name == ext_NNNN_thumbnail.ThumbnailName {
+			if conf.Thumbnail == nil {
+				conf.Thumbnail = &ext_NNNN_thumbnail.ConfigThumbnail{}
+			}
+			applyThumbnailConfig(conf.Thumbnail, vals)
+		}
+	}
+	return nil
 }
 
 // doInitConfig is the main function for the 'initconfig' command.
@@ -245,16 +418,10 @@ func doInitConfig(cmd *cobra.Command, args []string) error {
 		}
 		newMiniConfig["add.objectextensions"] = conf.Add.ObjectExtensionFolder
 	}
-	thumbConf, thumbMiniconfig, err := ext_NNNN_thumbnail.InitConfig(conf.Thumbnail, scriptFolder, logger.Logger())
-	if err != nil {
-		logger.Error().Err(err).Msg("cannot init thumbnail")
-		return errors.Wrap(err, "cannot init thumbnail")
+	if err := runExtensionsInitConfig(scriptFolder, conf.InitConfig.Scripts, newMiniConfig, logger); err != nil {
+		logger.Error().Err(err).Msg("cannot init extensions")
+		return err
 	}
-	for k, v := range thumbMiniconfig {
-		newMiniConfig["thumbnail."+k] = v
-	}
-
-	conf.Thumbnail = thumbConf
 	if err := os.MkdirAll(filepath.Dir(tomlPath), 0755); err != nil {
 		logger.Error().Err(err).Msgf("cannot create thumbnail directory: %s", filepath.Dir(tomlPath))
 		return errors.Wrapf(err, "cannot create thumbnail directory: %s", filepath.Dir(tomlPath))
