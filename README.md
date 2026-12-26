@@ -69,13 +69,11 @@ With the exception of Powershell (discussed below) you should be able to find
 drop-in replacements in 'nix-like systems, e.g. `convert.exe` becomes `convert`
 in Linux `identify.exe` becomes `identify` and `gswin64` becomes `gs`.
 
-#### Use of Powershell
+#### Thumbnail Scripts
 
-Powershell scripts are currently used to generate thumbnails for video and pdf.
-They are found in the [./data/scripts][ps-1] folder. You can observe their
-functionality to write equivalents for your own operating systen's shell.
-
-[ps-1]: ./data/scripts/
+Helper scripts used to generate thumbnails for video and PDF are embedded in the
+`ext_NNNN_thumbnail` extension (in `gocfl-extensions`) and extracted to the
+configured `--script-folder` when running `gocfl initconfig --scripts`.
 
 ### Invoking indexing and migration
 
