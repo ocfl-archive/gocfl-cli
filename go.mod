@@ -7,17 +7,17 @@ require (
 	emperror.dev/errors v0.8.1
 	github.com/BurntSushi/toml v1.6.0
 	github.com/Masterminds/sprig/v3 v3.3.0
-	github.com/chromedp/cdproto v0.162.6
-	github.com/chromedp/chromedp v0.24.8
+	github.com/chromedp/cdproto v0.162.7
+	github.com/chromedp/chromedp v0.25.0
 	github.com/davidbyttow/govips/v2 v2.20.0
 	github.com/dustin/go-humanize v1.1.0
 	github.com/gin-contrib/multitemplate v1.1.7
-	github.com/gin-gonic/gin v1.12.0
-	github.com/je4/utils/v2 v2.0.73
+	github.com/gin-gonic/gin v1.13.0
+	github.com/je4/utils/v2 v2.0.74
 	github.com/ocfl-archive/error v1.0.5
-	github.com/ocfl-archive/filesystem v1.0.20
-	github.com/ocfl-archive/gocfl-extensions v0.0.0-20261224103542-34876bb9df0d
-	github.com/ocfl-archive/gocfl/v3 v3.0.21
+	github.com/ocfl-archive/filesystem v1.0.23
+	github.com/ocfl-archive/gocfl-extensions v0.0.0-20261226093542-ff50625319d0
+	github.com/ocfl-archive/gocfl/v3 v3.0.23
 	github.com/ocfl-archive/indexer/v3 v3.0.52
 	github.com/rs/zerolog v1.35.1
 	github.com/shirou/gopsutil/v4 v4.26.11
@@ -40,7 +40,7 @@ require (
 	github.com/Masterminds/semver/v3 v3.5.0 // indirect
 	github.com/andybalholm/brotli v1.3.0 // indirect
 	github.com/atsushinee/go-markdown-generator v0.0.0-20231027094725-92d26ffbe778 // indirect
-	github.com/bytedance/gopkg v0.1.4 // indirect
+	github.com/bytedance/gopkg v0.2.0 // indirect
 	github.com/bytedance/sonic v1.16.0 // indirect
 	github.com/bytedance/sonic/loader v0.5.3 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
