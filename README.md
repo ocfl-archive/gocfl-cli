@@ -105,6 +105,7 @@ StorageRoots and Objects using the [GOCFL library](https://github.com/ocfl-archi
 GOCFL supports the following subcommands
 
 * [init](docs/init.md)
+* [initconfig](docs/initconfig.md)
 * [add](docs/add.md)
 * [create](docs/create.md)
 * [update](docs/update.md)

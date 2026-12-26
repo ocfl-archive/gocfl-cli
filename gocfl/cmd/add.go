@@ -3,14 +3,12 @@ package cmd
 import (
 	"fmt"
 	"io/fs"
-	"os"
 	"strings"
 
 	"emperror.dev/errors"
 	"github.com/je4/utils/v2/pkg/checksum"
 	"github.com/ocfl-archive/filesystem/pkg/appendfs"
 	"github.com/ocfl-archive/filesystem/pkg/writefs"
-	defaultObjectExtensions "github.com/ocfl-archive/gocfl-cli/data/defaultextensions/object"
 	"github.com/ocfl-archive/gocfl-extensions/pkg/extension/ext_NNNN_indexer"
 	"github.com/ocfl-archive/gocfl-extensions/pkg/extension/ext_NNNN_metafile"
 	"github.com/ocfl-archive/gocfl-extensions/pkg/extension/ext_NNNN_migration"
@@ -34,7 +32,7 @@ var addCmd = &cobra.Command{
 func initAdd() {
 	addCmd.Flags().StringVarP(&flagObjectID, "object-id", "i", "", "object id to update (required)")
 	_ = addCmd.MarkFlagRequired("object-id")
-	addCmd.Flags().String("default-object-extensions", "", "folder with initial extension configurations for new OCFL objects")
+	addCmd.Flags().String("object-extension-folder", "", "folder with initial extension configurations for new OCFL objects")
 	addCmd.Flags().StringP("message", "m", "", "message for new object version (required)")
 	addCmd.Flags().StringP("user-name", "u", "", "user name for new object version (required)")
 	addCmd.Flags().StringP("user-address", "a", "", "user address for new object version (required)")
@@ -70,9 +68,9 @@ func doAddConf(cmd *cobra.Command) error {
 	if str := getFlagString(cmd, "message"); str != "" {
 		conf.Add.Message = str
 	}
-	if str := getFlagString(cmd, "default-object-extensions"); str != "" {
+	if str := getFlagString(cmd, "object-extension-folder"); str != "" {
 		if err := conf.Add.ObjectExtensionFolder.UnmarshalText([]byte(str)); err != nil {
-			return errors.Errorf("invalid default-object-extensions '%s' for flag 'default-object-extensions' or 'Add.ObjectExtensionFolder' config file entry", str)
+			return errors.Errorf("invalid object-extension-folder '%s' for flag 'object-extension-folder' or 'Add.ObjectExtensionFolder' config file entry", str)
 		}
 	}
 	if b, ok := getFlagBool(cmd, "deduplicate"); ok {
@@ -214,6 +212,12 @@ func doAdd(cmd *cobra.Command, args []string) error {
 		return errors.Errorf("object '%s' already exists", flagObjectID)
 	}
 
+	objectExtensionFS, err := getObjectExtensionFS(logger)
+	if err != nil {
+		logger.Error().Err(err).Msg("cannot get object default extensions")
+		return errors.Wrap(err, "cannot get object default extensions")
+	}
+
 	// Add the object to the storage root
 	_, err = addObjectByPath(
 		ctx,
@@ -226,7 +230,7 @@ func doAdd(cmd *cobra.Command, args []string) error {
 		conf.Add.User.Address,
 		conf.Add.Message,
 		sourceFS,
-		firstOrSecond(conf.Add.ObjectExtensionFolder == "", (fs.FS)(defaultObjectExtensions.DefaultObjectExtensionFS), os.DirFS(conf.Add.ObjectExtensionFolder.String())),
+		objectExtensionFS,
 		area,
 		areaPaths,
 		false,

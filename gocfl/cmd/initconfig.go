@@ -4,7 +4,6 @@ import (
 	"bufio"
 	"fmt"
 	"io"
-	"io/fs"
 	"maps"
 	"os"
 	"path/filepath"
@@ -13,8 +12,6 @@ import (
 
 	"emperror.dev/errors"
 	"github.com/BurntSushi/toml"
-	"github.com/ocfl-archive/filesystem/pkg/writefs"
-	"github.com/ocfl-archive/gocfl-cli/internal"
 	"github.com/ocfl-archive/gocfl-extensions/pkg/extension/ext_NNNN_indexer"
 	"github.com/ocfl-archive/gocfl-extensions/pkg/extension/ext_NNNN_thumbnail"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/extension"
@@ -41,6 +38,8 @@ func initInitConfig() {
 	initConfigCmd.Flags().Bool("fullconfig", false, "store all configuration options instead of minimal configuration")
 	initConfigCmd.Flags().Bool("extensions", false, "extract extension templates")
 	initConfigCmd.Flags().Bool("scripts", false, "extract extension scripts")
+	initConfigCmd.Flags().StringSlice("storageroot-extensions", nil, "comma-separated list of storage root default extensions (use '*' for all)")
+	initConfigCmd.Flags().StringSlice("object-extensions", nil, "comma-separated list of object default extensions (use '*' for all)")
 }
 
 // doInitConfigConf updates the configuration based on the command line flags for the 'initconfig' command.
@@ -62,6 +61,20 @@ func doInitConfigConf(cmd *cobra.Command) error {
 	}
 	if b, ok := getFlagBool(cmd, "scripts"); ok {
 		conf.InitConfig.Scripts = b
+	}
+	if cmd.Flags().Changed("storageroot-extensions") {
+		vals, err := cmd.Flags().GetStringSlice("storageroot-extensions")
+		if err != nil {
+			return errors.Wrap(err, "invalid storageroot-extensions flag")
+		}
+		conf.InitConfig.StorageRootExtensions = vals
+	}
+	if cmd.Flags().Changed("object-extensions") {
+		vals, err := cmd.Flags().GetStringSlice("object-extensions")
+		if err != nil {
+			return errors.Wrap(err, "invalid object-extensions flag")
+		}
+		conf.InitConfig.ObjectExtensions = vals
 	}
 	return nil
 }
@@ -132,6 +145,8 @@ func promptConfigFolder(in io.Reader, out io.Writer) (string, error) {
 	}
 }
 
+// extensionConfigPrefix maps well-known extension names to their legacy TOML
+// configuration section prefixes, keeping generated gocfl.toml files compatible.
 func extensionConfigPrefix(extName string) string {
 	switch extName {
 	case ext_NNNN_thumbnail.ThumbnailName:
@@ -143,6 +158,8 @@ func extensionConfigPrefix(extName string) string {
 	}
 }
 
+// parseStringSliceValue parses a serialized slice string (e.g. "[a b]") into a
+// Go string slice for TOML output.
 func parseStringSliceValue(val string) []string {
 	trimmed := strings.TrimSpace(val)
 	if trimmed == "" || trimmed == "[]" {
@@ -158,6 +175,9 @@ func parseStringSliceValue(val string) []string {
 	return []string{trimmed}
 }
 
+// applyExtensionMiniConfig merges flattened AutoconfigResult values into target
+// under prefix, converting boolean strings and thumbnail mime/pronoms lists back
+// into their native TOML types.
 func applyExtensionMiniConfig(prefix string, raw map[string]string, target types.MiniConfig) {
 	for k, v := range raw {
 		if prefix == "thumbnail" && (strings.HasSuffix(k, ".mime") || strings.HasSuffix(k, ".pronoms")) {
@@ -179,6 +199,8 @@ func applyExtensionMiniConfig(prefix string, raw map[string]string, target types
 	}
 }
 
+// applyThumbnailConfig mirrors flattened thumbnail function entries back into
+// conf.Thumbnail so that `gocfl initconfig --fullconfig` includes them.
 func applyThumbnailConfig(thumbConf *ext_NNNN_thumbnail.ConfigThumbnail, raw map[string]string) {
 	if thumbConf == nil {
 		return
@@ -217,6 +239,8 @@ func applyThumbnailConfig(thumbConf *ext_NNNN_thumbnail.ConfigThumbnail, raw map
 	}
 }
 
+// logAutoconfigNotices writes structured diagnostic notices emitted by
+// InitConfig or Autoconfig at the log level matching each notice's severity.
 func logAutoconfigNotices(extName string, notices []extension.ConfigNotice, log ocfllogger.OCFLLogger) {
 	if log == nil {
 		return
@@ -234,6 +258,9 @@ func logAutoconfigNotices(extName string, notices []extension.ConfigNotice, log 
 	}
 }
 
+// runExtensionsAutoconfig iterates all registered extensions and invokes
+// Autoconfigurable.Autoconfig for enabled extensions without extracting scripts
+// or default config.json files.
 func runExtensionsAutoconfig(target types.MiniConfig, log ocfllogger.OCFLLogger) error {
 	runIndexerAutoconfig := conf.Indexer != nil && conf.Indexer.Optimize
 	if runIndexerAutoconfig {
@@ -274,6 +301,10 @@ func runExtensionsAutoconfig(target types.MiniConfig, log ocfllogger.OCFLLogger)
 	return nil
 }
 
+// runExtensionsInitConfig iterates all registered extensions for `gocfl initconfig`.
+// When initScripts is true it prefers InitializableConfig.InitConfig(scriptFolder, log)
+// and falls back to Autoconfigurable.Autoconfig(log) otherwise. Results are logged
+// via logAutoconfigNotices and merged into target (and conf.Thumbnail for --fullconfig).
 func runExtensionsInitConfig(scriptFolder string, initScripts bool, target types.MiniConfig, log ocfllogger.OCFLLogger) error {
 	runIndexerAutoconfig := conf.Indexer != nil && conf.Indexer.Optimize
 	if conf.Indexer != nil {
@@ -393,50 +424,8 @@ func doInitConfig(cmd *cobra.Command, args []string) error {
 			logger.Error().Err(err).Msgf("cannot create extension folder: %s", extensionFolder)
 			return errors.Wrapf(err, "cannot create extension folder: %s", extensionFolder)
 		}
-		extFS, err := writefs.Sub(internal.FS, "extensions")
-		if err != nil {
-			logger.Error().Err(err).Msg("cannot create subfs for internal:extensions")
-			return errors.Wrap(err, "cannot create subfs for internal:extensions")
-		}
-		if err := fs.WalkDir(extFS, ".", func(path string, d fs.DirEntry, err error) error {
-			if err != nil {
-				return errors.WithStack(err)
-			}
-			if d.IsDir() {
-				return nil
-			}
-			target := filepath.Join(extensionFolder, path)
-			if err := os.MkdirAll(filepath.Dir(target), 0755); err != nil {
-				return errors.Wrapf(err, "cannot create directory: %s", filepath.Dir(target))
-			}
-			src, err := extFS.Open(path)
-			if err != nil {
-				return errors.Wrapf(err, "cannot open file: internal:%s", path)
-			}
-			defer func(src fs.File) {
-				err := src.Close()
-				if err != nil {
-					logger.Error().Err(err).Msgf("cannot close file: internal:%s", path)
-				}
-			}(src)
-			out, err := os.Create(target)
-			if err != nil {
-				return errors.Wrapf(err, "cannot create file: %s", target)
-			}
-			defer func(out *os.File) {
-				err := out.Close()
-				if err != nil {
-					logger.Error().Err(err).Msgf("cannot close file: %s", target)
-				}
-			}(out)
-			logger.Info().Msgf("copying extension config: internal:%s -> %s", path, target)
-			if _, err := io.Copy(out, src); err != nil {
-				return errors.Wrapf(err, "cannot copy file: internal:%s -> %s", path, target)
-			}
-			return nil
-		}); err != nil {
-			logger.Error().Err(err).Msg("cannot walk internal:extensions")
-			return errors.Wrap(err, "cannot walk internal:extensions")
+		if err := writeDefaultExtensionConfigs(extensionFolder, conf.InitConfig.StorageRootExtensions, conf.InitConfig.ObjectExtensions, logger); err != nil {
+			return err
 		}
 
 		if err := conf.Init.StorageRootExtensionFolder.UnmarshalText([]byte(filepath.ToSlash(filepath.Join(extensionFolder, "storageroot")))); err != nil {

@@ -22,8 +22,8 @@ Flags:
       --aes-key string                              key to use for encrypted container in hex format (64 chars, empty: generate random key)
       --deduplicate                                 force deduplication (slower)
       --default-area string                         default area for update or ingest (default: content)
-      --default-object-extensions string            folder with initial extension configurations for new OCFL objects
-      --default-storageroot-extensions string       folder with initial extension configurations for new OCFL Storage Root
+      --object-extension-folder string              folder with initial extension configurations for new OCFL objects
+      --storageroot-extension-folder string         folder with initial extension configurations for new OCFL Storage Root
   -d, --digest string                               digest to use for ocfl checksum
       --encrypt-aes                                 create encrypted container (only for container target)
       --ext-NNNN-metafile-source string             url with metadata file. $ID will be replaced with object ID i.e. file:///c:/temp/$ID.json

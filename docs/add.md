@@ -18,7 +18,7 @@ gocfl add ./archive.zip /tmp/testdata -u 'Jane Doe' -a 'mailto:user@domain' -m '
 
 Flags:
       --deduplicate                                 force deduplication (slower)
-      --default-object-extensions string            folder with initial extension configurations for new OCFL objects
+      --object-extension-folder string              folder with initial extension configurations for new OCFL objects
   -d, --digest string                               digest to use for ocfl checksum
       --ext-NNNN-metafile-source string             url with metadata file. $ID will be replaced with object ID i.e. file:///c:/temp/$ID.json
       --ext-NNNN-mets-descriptive-metadata string   reference to archived descriptive metadata (i.e. ead:metadata:ead.xml)

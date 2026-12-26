@@ -13,8 +13,6 @@ import (
 	"emperror.dev/errors"
 	"github.com/ocfl-archive/filesystem/pkg/writefs"
 	"github.com/ocfl-archive/filesystem/pkg/zipfs"
-	defaultObjectExtensions "github.com/ocfl-archive/gocfl-cli/data/defaultextensions/object"
-	defaultStorageRootExtensions "github.com/ocfl-archive/gocfl-cli/data/defaultextensions/storageroot"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/object"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/storageroot"
@@ -172,7 +170,12 @@ func doValidate(cmd *cobra.Command, args []string) error {
 	}
 
 	// Load extension manager for storage root
-	storageRootExtensionManager, _, err := ocfl.SetupExtensionManager[storageroot.ExtensionManager](extensionParams, firstOrSecond(conf.Init.StorageRootExtensionFolder == "", (fs.FS)(defaultStorageRootExtensions.DefaultStorageRootExtensionFS), os.DirFS(conf.Init.StorageRootExtensionFolder.String())), logger)
+	storageRootExtensionFS, err := getStorageRootExtensionFS(logger)
+	if err != nil {
+		logger.Error().Err(err).Msg("cannot get storageroot default extensions")
+		return errors.Wrap(err, "cannot get storageroot default extensions")
+	}
+	storageRootExtensionManager, _, err := ocfl.SetupExtensionManager[storageroot.ExtensionManager](extensionParams, storageRootExtensionFS, logger)
 	if err != nil {
 		logger.Error().Err(err).Msg("cannot setup storage root extension manager")
 		return errors.Wrap(err, "cannot setup storage root extension manager")
@@ -184,7 +187,12 @@ func doValidate(cmd *cobra.Command, args []string) error {
 	}()
 
 	// Load extension manager for objects
-	objectExtensionManager, _, err := ocfl.SetupExtensionManager[object.ExtensionManager](extensionParams, firstOrSecond(conf.Add.ObjectExtensionFolder == "", (fs.FS)(defaultObjectExtensions.DefaultObjectExtensionFS), os.DirFS(conf.Add.ObjectExtensionFolder.String())), logger)
+	objectExtensionFS, err := getObjectExtensionFS(logger)
+	if err != nil {
+		logger.Error().Err(err).Msg("cannot get object default extensions")
+		return errors.Wrap(err, "cannot get object default extensions")
+	}
+	objectExtensionManager, _, err := ocfl.SetupExtensionManager[object.ExtensionManager](extensionParams, objectExtensionFS, logger)
 	if err != nil {
 		logger.Error().Err(err).Msg("cannot setup object extension manager")
 		return errors.Wrap(err, "cannot setup object extension manager")

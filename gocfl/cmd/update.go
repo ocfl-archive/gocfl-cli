@@ -3,13 +3,11 @@ package cmd
 import (
 	"fmt"
 	"io/fs"
-	"os"
 
 	"emperror.dev/errors"
 	"github.com/je4/utils/v2/pkg/checksum"
 	"github.com/ocfl-archive/filesystem/pkg/appendfs"
 	"github.com/ocfl-archive/filesystem/pkg/writefs"
-	defaultStorageRootExtensions "github.com/ocfl-archive/gocfl-cli/data/defaultextensions/storageroot"
 	"github.com/ocfl-archive/gocfl-extensions/pkg/extension/ext_NNNN_indexer"
 	"github.com/ocfl-archive/gocfl-extensions/pkg/extension/ext_NNNN_metafile"
 	"github.com/ocfl-archive/gocfl-extensions/pkg/extension/ext_NNNN_migration"
@@ -157,7 +155,12 @@ func doUpdate(cmd *cobra.Command, args []string) error {
 	}
 
 	// Setup extension managers for storage root and object
-	storageRootExtensionManager, _, err := ocfl.SetupExtensionManager[storageroot.ExtensionManager](extensionParams, firstOrSecond(conf.Init.StorageRootExtensionFolder == "", (fs.FS)(defaultStorageRootExtensions.DefaultStorageRootExtensionFS), os.DirFS(conf.Init.StorageRootExtensionFolder.String())), logger)
+	storageRootExtensionFS, err := getStorageRootExtensionFS(logger)
+	if err != nil {
+		logger.Error().Err(err).Msg("cannot get storageroot default extensions")
+		return errors.Wrap(err, "cannot get storageroot default extensions")
+	}
+	storageRootExtensionManager, _, err := ocfl.SetupExtensionManager[storageroot.ExtensionManager](extensionParams, storageRootExtensionFS, logger)
 	if err != nil {
 		logger.Error().Err(err).Msg("cannot setup storage root extension manager")
 		return errors.Wrap(err, "cannot setup storage root extension manager")

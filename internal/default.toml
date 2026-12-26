@@ -32,7 +32,7 @@ fixturepath = "../fixtures/1.1/bad-objects"
 [init]
 # --ocfl-version
 ocflversion="1.1"
-# --default-storageroot-extensions
+# --storageroot-extension-folder
 #StorageRootExtensions="../data/defaultextensions/storageroot"
 # --digest
 digest="sha512"
@@ -44,7 +44,7 @@ message="initial commit"
 digest="sha512"
 # --fixity
 fixity=["sha256", "sha1", "md5"]
-# --default-object-extensions
+# --object-extension-folder
 #ObjectExtensions="../data/fullextensions/object"
 deduplicate = false
 nocompress = true
@@ -101,6 +101,21 @@ scriptfolder="scripts"
 fullconfig=false
 extensions=true
 scripts=true
+storagerootextensions=[
+    "initial",
+    "NNNN-gocfl-extension-manager",
+    "NNNN-direct-clean-path-layout",
+]
+objectextensions=[
+    "initial",
+    "NNNN-gocfl-extension-manager",
+    "0001-digest-algorithms",
+    "0011-direct-clean-path-layout",
+    "NNNN-filesystem",
+    "NNNN-indexer",
+    "NNNN-ro-crate",
+    "NNNN-thumbnail",
+]
 
 #
 # Extension parameter

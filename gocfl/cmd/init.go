@@ -1,14 +1,10 @@
 package cmd
 
 import (
-	"io/fs"
-	"os"
-
 	"emperror.dev/errors"
 	"github.com/je4/utils/v2/pkg/checksum"
 	"github.com/ocfl-archive/filesystem/pkg/appendfs"
 	"github.com/ocfl-archive/filesystem/pkg/writefs"
-	defaultStorageRootExtensions "github.com/ocfl-archive/gocfl-cli/data/defaultextensions/storageroot"
 	"github.com/ocfl-archive/gocfl/v3/pkg/ocfl/version"
 	"github.com/spf13/cobra"
 )
@@ -24,7 +20,7 @@ var initCmd = &cobra.Command{
 }
 
 func initInit() {
-	initCmd.Flags().String("default-storageroot-extensions", "", "folder with initial extension configurations for new OCFL Storage Root")
+	initCmd.Flags().String("storageroot-extension-folder", "", "folder with initial extension configurations for new OCFL Storage Root")
 	initCmd.Flags().String("ocfl-version", "", "ocfl version for new storage root")
 	initCmd.Flags().StringP("digest", "d", "", "digest to use for ocfl checksum")
 	initCmd.Flags().Bool("no-compress", false, "do not compress data in zip file")
@@ -32,10 +28,10 @@ func initInit() {
 
 // doInitConf updates the configuration based on the command line flags for the 'init' command.
 func doInitConf(cmd *cobra.Command) error {
-	if str := getFlagString(cmd, "default-storageroot-extensions"); str != "" {
+	if str := getFlagString(cmd, "storageroot-extension-folder"); str != "" {
 		if err := conf.Init.StorageRootExtensionFolder.UnmarshalText([]byte(str)); err != nil {
-			logger.Error().Err(err).Msgf("invalid default-storageroot-extensions '%s' for flag 'default-storageroot-extensions' or 'Init.StorageRootExtensionFolder' config file entry", str)
-			return errors.Wrapf(err, "invalid default-storageroot-extensions '%s'", str)
+			logger.Error().Err(err).Msgf("invalid storageroot-extension-folder '%s' for flag 'storageroot-extension-folder' or 'Init.StorageRootExtensionFolder' config file entry", str)
+			return errors.Wrapf(err, "invalid storageroot-extension-folder '%s'", str)
 		}
 	}
 
@@ -91,11 +87,17 @@ func doInit(cmd *cobra.Command, args []string) error {
 		return errors.Wrap(err, "cannot get extension params")
 	}
 
+	storageRootExtensionFS, err := getStorageRootExtensionFS(logger)
+	if err != nil {
+		logger.Error().Err(err).Msg("cannot get storageroot default extensions")
+		return errors.Wrap(err, "cannot get storageroot default extensions")
+	}
+
 	// Create the storage root
 	if _, err := CreateStorageRoot(
 		ctx,
 		destFS,
-		firstOrSecond(conf.Init.StorageRootExtensionFolder == "", (fs.FS)(defaultStorageRootExtensions.DefaultStorageRootExtensionFS), os.DirFS(conf.Init.StorageRootExtensionFolder.String())),
+		storageRootExtensionFS,
 		version.OCFLVersion(conf.Init.OCFLVersion),
 		conf.Init.Digest,
 		extensionParams, logger,

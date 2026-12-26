@@ -14,7 +14,7 @@ Examples:
 gocfl init ./archive.zip
 
 Flags:
-      --default-storageroot-extensions string   folder with initial extension configurations for new OCFL Storage Root
+      --storageroot-extension-folder string     folder with initial extension configurations for new OCFL Storage Root
   -d, --digest string                           digest to use for ocfl checksum
   -h, --help                                    help for init
       --no-compress                             do not compress data in zip file
