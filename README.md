@@ -10,25 +10,30 @@ Go OCFL implementation.
 
 ### Via GitHub repository
 
-* navigate to `gocfl` directory (you should see `main.go`).
-* run `go tidy` to update local dependencies.
-* run `go build -o gocfl` to create a locally compiled gocfl binary.
+* navigate to the `gocfl` directory (you should see `main.go`).
+* run `go mod tidy` to update local dependencies.
+* run `go build -o gocfl` to create a locally compiled `gocfl` binary.
+
+> Standard release builds use `CGO_ENABLED=0`. Optional build tags `imagick` and `vips` are available if the corresponding C libraries are installed.
 
 ### Configuration
 
 GOCFL relies on a configuration file to activate, among other things, indexing,
 and migration capabilities of the tool.
 
-A simplified configuration file can be found at: at [gocfl2.toml][config-1].
+You can generate a local configuration file (along with default extension
+templates and helper scripts) using `gocfl initconfig` (see [initconfig](docs/initconfig.md)).
+A sample configuration file can also be found at [gocfl2.toml][config-1].
 
 [config-1]: ./config/gocfl2.toml
 
 #### Pointing to a custom configuration
 
-GOCFL will be compiled with an embedded configuration file. It expects this
-configuration to be at `./config/default.toml`. The configuration can be
-overwritten and compiled. Optionally, you can supply your own configuration
-file, e.g. for an add command:
+GOCFL is compiled with an embedded default configuration file located at
+`./internal/default.toml`. If no `--config` flag is given, GOCFL also checks
+`~/gocfl/gocfl.toml`, `/etc/gocfl.toml`, and `/opt/gocfl/gocfl.toml` in that
+order. Optionally, you can supply your own configuration file, e.g. for an `add`
+command:
 
 ```sh
 ./gocfl add \
@@ -46,11 +51,11 @@ By default, extension configurations (`config.json` files within extension folde
 
 To disable strict validation and allow lazy mode (e.g. for backward compatibility with non-standard configurations), you can:
 - Pass the global command line flag `--lazy-extension-config`
-- Set `LazyExtensionConfig = true` in your configuration file:
+- Set `lazyextensionconfig = true` in your configuration file:
 
 ```toml
-# config.toml
-LazyExtensionConfig = true
+# gocfl.toml
+lazyextensionconfig = true
 ```
 
 ### Additional tools
@@ -77,20 +82,19 @@ configured `--script-folder` when running `gocfl initconfig --scripts`.
 
 ### Invoking indexing and migration
 
-Previous GOCFL implementations required a flag to invoke indexing. Now GOCFL
-must be compiled with the ObjectExtensions setting configured in the
-configuration toml. This line can be optionally commented out. It will look
-like as follows:
+Configure the object extensions directory in your TOML configuration file (or
+pass `--object-extension-folder` on the command line). You can create the
+default extension templates with `gocfl initconfig`.
 
 ```toml
-[Add]
-
-ObjectExtensions="./data/fullextensions/object"
+[add]
+objectextensions = "./extensions/object"
 ```
 
-Providing the additional tools are configured correctly, and their function
-set to `Enabled=true` in the config, they will run during GOCFL activities such
-as `add`.
+Providing the additional tools are configured correctly, and the respective
+feature is enabled in the config (e.g. `enabled = true` under `[indexer]` or
+`enable = true` under `[thumbnail]` / `[migration]`), they will run during
+GOCFL activities such as `add`.
 
 ## GOCFL Functionality
 
@@ -108,15 +112,16 @@ GOCFL supports the following subcommands
 * [create](docs/create.md)
 * [update](docs/update.md)
 * [validate](docs/validate.md)
-* [info](docs/stat.md)
+* [stat](docs/stat.md)
 * [extract](docs/extract.md)
 * [extractmeta](docs/extractmeta.md)
 * [display](docs/display.md)
 * [test](docs/test.md) ([latest fixture test report](docs/ocfl_fixture_test_results.md))
+* `version`
 
 There's a [quickstart guide](docs/quickstart.md) available.
 
-For developers, there is a [package documentation](./pkg/README.md) available.
+For developers, package documentation is available in the [GOCFL library repository](https://github.com/ocfl-archive/gocfl).
 
 ### Why GOCFL
 
@@ -204,17 +209,17 @@ there's a need for a special extension to support this.
   * [ ] 0008-schema-registry
   * [x] 0009-digest-algorithms
   * [ ] 0010-differential-n-tuple-omit-prefix-storage-layout.md
-  * [x] [0011-direct-clean-path-layout](docs/NNNN-direct-clean-path-layout.md)
+  * [x] 0011-direct-clean-path-layout
 * Local Extensions
   * [x] [NNNN-pairtree-storage-layout](https://pythonhosted.org/Pairtree/pairtree.pairtree_client.PairtreeStorageClient-class.html)
-  * [x] [NNNN-content-subpath](docs/NNNN-content-subpath.md) (integration of non-payload files in content)
-  * [x] [NNNN-metafile](docs/NNNN-metafile.md) (integration of a metadata file)
-  * [x] [NNNN-mets](docs/NNNN-mets.md) (generation of mets and premis files)
-  * [x] [NNNN-indexer](docs/NNNN-indexer.md) (technical metadata indexing)
-  * [x] [NNNN-migration](docs/NNNN-migration.md) (migration of file formats)
-  * [x] [NNNN-gocfl-extension-manager](docs/NNNN-gocfl-extension-manager.md) (initial extension for sorted exclusion and sorted execution)
-  * [x] [NNNN-filesystem](docs/NNNN-filesystem.md) (filesystem metadata extension)
-  * [x] [NNNN-thumbnail](docs/NNNN-thumbnail.md) (generation of thumbnails)
+  * [x] NNNN-content-subpath (integration of non-payload files in content)
+  * [x] NNNN-metafile (integration of a metadata file)
+  * [x] NNNN-mets (generation of mets and premis files)
+  * [x] NNNN-indexer (technical metadata indexing)
+  * [x] NNNN-migration (migration of file formats)
+  * [x] NNNN-gocfl-extension-manager (initial extension for sorted exclusion and sorted execution)
+  * [x] NNNN-filesystem (filesystem metadata extension)
+  * [x] NNNN-thumbnail (generation of thumbnails)
 
 <!--markdownlint-enable-->
 
@@ -222,9 +227,9 @@ there's a need for a special extension to support this.
 
 ```text
 A fast and reliable OCFL creator, extractor and validator.
-https://github.com/ocfl-archive/gocfl-cli
-Jürgen Enge (University Library Basel, juergen@info-age.net)
-Version v2.0.6
+source code is available at: https://github.com/ocfl-archive/gocfl-cli
+
+by Jürgen Enge (University Library Basel, juergen@info-age.net)
 
 Usage:
   gocfl [flags]
@@ -239,35 +244,31 @@ Available Commands:
   extractmeta extract metadata from ocfl structure
   help        Help about any command
   init        initializes an empty ocfl structure
+  initconfig  store configuration of gocfl in toml format
   stat        statistics of an ocfl structure
+  test        check ocfl fixtures
   update      update object in existing ocfl structure
   validate    validates an ocfl structure
+  version     show version details and direct module dependencies
 
 Flags:
-      --autoconfig                    enable automatic configuration
-      --config string                 config file (default is embedded)
-  -h, --help                          help for gocfl
-      --lazy-extension-config         disable strict extension config validation and allow lazy mode
-      --log-file string               log output file (default is console)
-      --log-level string              log level (CRITICAL|ERROR|WARNING|NOTICE|INFO|DEBUG)
-      --s3-access-key-id string       Access Key ID for S3 Buckets
-      --s3-endpoint string            Endpoint for S3 Buckets
-      --s3-region string              Region for S3 Access
-      --s3-secret-access-key string   Secret Access Key for S3 Buckets
+      --autoconfig[=true|false]              enable automatic configuration
+      --config string                        config file (default is embedded)
+      --error-config string                  error config file (default is embedded)
+  -h, --help[=true|false]                    help for gocfl
+      --lazy-extension-config[=true|false]   disable strict extension config validation and allow lazy mode
+      --log-file string                      log output file (default is console)
+      --log-level string                     log level (CRITICAL|ERROR|WARNING|NOTICE|INFO|DEBUG)
+      --s3-access-key-id string              Access Key ID for S3 Buckets
+      --s3-endpoint string                   Endpoint for S3 Buckets
+      --s3-region string                     Region for S3 Access
+      --s3-secret-access-key string          Secret Access Key for S3 Buckets
+  -v, --version[=true|false]                 version for gocfl
 
 Use "gocfl [command] --help" for more information about a command.
 ```
 
 ## Development
-
-### Justfile
-
-> [`just`][just-1] can be installed via cargo which can be installed via rust.
-Install rust following the commands [here][rust-1] and then run
-`cargo install just`.
-
-[just-1]: https://github.com/casey/just
-[rust-1]: https://doc.rust-lang.org/cargo/getting-started/installation.html
 
 ### Goreleaser
 
@@ -275,9 +276,6 @@ Builds are done using goreleaser. A GitHub workflow will take care of this,
 that being said, you can run goreleaser as follows:
 
 > NB. Builds will land in the `dist/` directory.
-
-The commands below are also wrapped in the `justfile` for convenience. Run
-`just` to see those.
 
 #### Update or install goreleaser
 
