@@ -16,9 +16,9 @@ require (
 	github.com/je4/utils/v2 v2.0.74
 	github.com/ocfl-archive/error v1.0.5
 	github.com/ocfl-archive/filesystem v1.0.23
-	github.com/ocfl-archive/gocfl-extensions v0.0.0-20261226093542-ff50625319d0
-	github.com/ocfl-archive/gocfl/v3 v3.0.23
-	github.com/ocfl-archive/indexer/v3 v3.0.52
+	github.com/ocfl-archive/gocfl-extensions v0.0.0-20261226141209-52eb9821dc12
+	github.com/ocfl-archive/gocfl/v3 v3.0.24
+	github.com/ocfl-archive/indexer/v3 v3.0.53
 	github.com/rs/zerolog v1.35.1
 	github.com/shirou/gopsutil/v4 v4.26.11
 	github.com/spf13/cobra v1.10.2
@@ -62,7 +62,6 @@ require (
 	github.com/goccy/go-json v0.12.0 // indirect
 	github.com/goccy/go-yaml v1.19.2 // indirect
 	github.com/golang-jwt/jwt/v5 v5.4.0 // indirect
-	github.com/golang/protobuf v1.5.4 // indirect
 	github.com/golang/snappy v1.0.0 // indirect
 	github.com/gomiran/volmgmt v0.0.0-20221201020756-5e535b6f4941 // indirect
 	github.com/google/certificate-transparency-go v1.5.0 // indirect
@@ -72,7 +71,7 @@ require (
 	github.com/google/uuid v1.6.0 // indirect
 	github.com/gosimple/slug v1.15.0 // indirect
 	github.com/gosimple/unidecode v1.0.1 // indirect
-	github.com/huandu/xstrings v1.6.12 // indirect
+	github.com/huandu/xstrings v1.7.0 // indirect
 	github.com/inconshreveable/mousetrap v1.1.0 // indirect
 	github.com/je4/goffmpeg v0.0.0-20220114092308-33ab9986404d // indirect
 	github.com/je4/trustutil/v2 v2.0.32 // indirect
@@ -149,7 +148,6 @@ require (
 	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/sys v0.51.0 // indirect
 	golang.org/x/text v0.45.0 // indirect
-	google.golang.org/appengine v1.6.8 // indirect
 	google.golang.org/genproto/googleapis/rpc v0.0.0-20261221170044-6871568f69e5 // indirect
 	google.golang.org/grpc v1.86.0 // indirect
 	google.golang.org/protobuf v1.36.12 // indirect

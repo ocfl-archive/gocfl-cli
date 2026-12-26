@@ -280,9 +280,10 @@ func init() {
 	initDisplay()
 	initTest()
 	initInitConfig()
+	initVersion()
 
 	setExtensionFlags(validateCmd, initCmd, createCmd, addCmd, updateCmd, statCmd, extractCmd, extractMetaCmd, displayCmd, testCmd, initConfigCmd)
-	rootCmd.AddCommand(validateCmd, initCmd, createCmd, addCmd, updateCmd, statCmd, extractCmd, extractMetaCmd, displayCmd, testCmd, initConfigCmd)
+	rootCmd.AddCommand(validateCmd, initCmd, createCmd, addCmd, updateCmd, statCmd, extractCmd, extractMetaCmd, displayCmd, testCmd, initConfigCmd, versionCmd)
 }
 
 func GetRootCmd() *cobra.Command {
