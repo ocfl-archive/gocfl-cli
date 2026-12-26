@@ -2,8 +2,10 @@
 
 package main
 
-import "github.com/ocfl-archive/gocfl-cli/gocfl/cmd"
-import "github.com/davidbyttow/govips/v2/vips"
+import (
+	"github.com/davidbyttow/govips/v2/vips"
+	"github.com/ocfl-archive/gocfl-cli/gocfl/cmd"
+)
 
 func main() {
 	vips.Startup(nil)
