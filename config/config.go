@@ -111,13 +111,13 @@ type S3Config struct {
 }
 
 type InitConfigConfig struct {
-	ConfigFolder    types.Path `toml:"configfolder"`
-	TOMLFile        types.Path `toml:"tomlfile"`
-	ExtensionFolder types.Path `toml:"extensionfolder"`
-	ScriptFolder    types.Path `toml:"scriptfolder"`
-	FullConfig      bool       `toml:"fullconfig"`
-	Extensions      bool       `toml:"extensions"`
-	Scripts         bool       `toml:"scripts"`
+	ConfigFolder    string `toml:"configfolder"`
+	TOMLFile        string `toml:"tomlfile"`
+	ExtensionFolder string `toml:"extensionfolder"`
+	ScriptFolder    string `toml:"scriptfolder"`
+	FullConfig      bool   `toml:"fullconfig"`
+	Extensions      bool   `toml:"extensions"`
+	Scripts         bool   `toml:"scripts"`
 }
 
 type GOCFLConfig struct {

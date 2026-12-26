@@ -1,11 +1,14 @@
 package cmd
 
 import (
+	"bufio"
+	"fmt"
 	"io"
 	"io/fs"
 	"maps"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"emperror.dev/errors"
 	"github.com/BurntSushi/toml"
@@ -18,11 +21,11 @@ import (
 )
 
 var initConfigCmd = &cobra.Command{
-	Use:     "initconfig [path to config file]",
+	Use:     "initconfig [path to config folder]",
 	Aliases: []string{},
 	Short:   "store configuration of gocfl in toml format",
 	//Long:    "an utterly useless command for testing",
-	Example: "gocfl initconfig",
+	Example: "gocfl initconfig ~/gocfl",
 	Args:    cobra.MaximumNArgs(1),
 	RunE:    doInitConfig,
 }
@@ -39,22 +42,13 @@ func initInitConfig() {
 // doInitConfigConf updates the configuration based on the command line flags for the 'initconfig' command.
 func doInitConfigConf(cmd *cobra.Command) error {
 	if str := getFlagString(cmd, "toml"); str != "" {
-		if err := conf.InitConfig.TOMLFile.UnmarshalText([]byte(str)); err != nil {
-			logger.Error().Err(err).Msgf("invalid toml '%s' for flag 'toml' or 'InitConfig.TOMLFile' config file entry", str)
-			return errors.Wrapf(err, "invalid toml '%s'", str)
-		}
+		conf.InitConfig.TOMLFile = str
 	}
 	if str := getFlagString(cmd, "extension-folder"); str != "" {
-		if err := conf.InitConfig.ExtensionFolder.UnmarshalText([]byte(str)); err != nil {
-			logger.Error().Err(err).Msgf("invalid extension-folder '%s' for flag 'extension-folder' or 'InitConfig.ExtensionFolder' config file entry", str)
-			return errors.Wrapf(err, "invalid extension-folder '%s'", str)
-		}
+		conf.InitConfig.ExtensionFolder = str
 	}
 	if str := getFlagString(cmd, "script-folder"); str != "" {
-		if err := conf.InitConfig.ScriptFolder.UnmarshalText([]byte(str)); err != nil {
-			logger.Error().Err(err).Msgf("invalid script-folder '%s' for flag 'script-folder' or 'InitConfig.ScriptFolder' config file entry", str)
-			return errors.Wrapf(err, "invalid script-folder '%s'", str)
-		}
+		conf.InitConfig.ScriptFolder = str
 	}
 	if b, ok := getFlagBool(cmd, "fullconfig"); ok {
 		conf.InitConfig.FullConfig = b
@@ -68,15 +62,92 @@ func doInitConfigConf(cmd *cobra.Command) error {
 	return nil
 }
 
+func promptConfigFolder(in io.Reader, out io.Writer) (string, error) {
+	homeDir, homeErr := os.UserHomeDir()
+	homeOption := ""
+	if homeErr == nil && homeDir != "" {
+		homeOption = filepath.ToSlash(filepath.Join(homeDir, "gocfl"))
+	}
+	cwd, cwdErr := os.Getwd()
+	cwdOption := ""
+	if cwdErr == nil && cwd != "" {
+		cwdOption = filepath.ToSlash(cwd)
+	}
+
+	_, _ = fmt.Fprintln(out, "No config folder specified. Where should the configuration files be saved?")
+	if homeOption != "" {
+		_, _ = fmt.Fprintf(out, "  1) Home folder: %s\n", homeOption)
+	} else {
+		_, _ = fmt.Fprintln(out, "  1) Home folder (unavailable)")
+	}
+	if cwdOption != "" {
+		_, _ = fmt.Fprintf(out, "  2) Current folder: %s\n", cwdOption)
+	} else {
+		_, _ = fmt.Fprintln(out, "  2) Current folder (unavailable)")
+	}
+	_, _ = fmt.Fprintln(out, "  3) Custom path")
+	_, _ = fmt.Fprintln(out, "  4) Cancel")
+	_, _ = fmt.Fprint(out, "Select an option [1-4] or enter a path: ")
+
+	reader := bufio.NewReader(in)
+	line, err := reader.ReadString('\n')
+	if err != nil && !errors.Is(err, io.EOF) {
+		return "", errors.Wrap(err, "cannot read config folder selection")
+	}
+	choice := strings.TrimSpace(line)
+	if choice == "" {
+		return "", errors.New("no config folder specified; provide a path argument: gocfl initconfig <path>")
+	}
+
+	switch choice {
+	case "1":
+		if homeOption == "" {
+			return "", errors.New("cannot determine home directory; please specify a path argument: gocfl initconfig <path>")
+		}
+		return homeOption, nil
+	case "2":
+		if cwdOption == "" {
+			return "", errors.New("cannot determine current directory; please specify a path argument: gocfl initconfig <path>")
+		}
+		return cwdOption, nil
+	case "3":
+		_, _ = fmt.Fprint(out, "Enter config folder path: ")
+		customLine, err := reader.ReadString('\n')
+		if err != nil && !errors.Is(err, io.EOF) {
+			return "", errors.Wrap(err, "cannot read custom config folder path")
+		}
+		customPath := strings.TrimSpace(customLine)
+		if customPath == "" {
+			return "", errors.New("no config folder path entered; aborting")
+		}
+		return customPath, nil
+	case "4", "q", "Q", "quit", "cancel":
+		return "", errors.New("initconfig aborted by user")
+	default:
+		return choice, nil
+	}
+}
+
 // doInitConfig is the main function for the 'initconfig' command.
 // It stores the current configuration of gocfl in TOML format and optionally extracts extension templates and scripts.
 func doInitConfig(cmd *cobra.Command, args []string) error {
+	// Update configuration based on flags
+	if err := doInitConfigConf(cmd); err != nil {
+		return err
+	}
+
 	var configFolder string
 	var err error
-	if len(args) == 0 {
-		configFolder = conf.InitConfig.ConfigFolder.String()
-	} else {
+	if len(args) > 0 && args[0] != "" {
 		configFolder = args[0]
+	} else {
+		configFolder = conf.InitConfig.ConfigFolder
+	}
+	if configFolder == "" {
+		configFolder, err = promptConfigFolder(cmd.InOrStdin(), cmd.OutOrStdout())
+		if err != nil {
+			return err
+		}
 	}
 	configFolder, err = util.Fullpath(configFolder)
 	if err != nil {
@@ -86,23 +157,15 @@ func doInitConfig(cmd *cobra.Command, args []string) error {
 	configFolder = filepath.ToSlash(configFolder)
 	logger.Info().Msgf("Config Folder: %s", configFolder)
 
-	// Update configuration based on flags
-	if err := doInitConfigConf(cmd); err != nil {
-		return err
-	}
-
-	var scriptFolder = conf.InitConfig.ScriptFolder.String()
-	var extensionFolder = conf.InitConfig.ExtensionFolder.String()
-	var tomlPath = conf.InitConfig.TOMLFile.String()
+	var scriptFolder = conf.InitConfig.ScriptFolder
+	var extensionFolder = conf.InitConfig.ExtensionFolder
+	var tomlPath = conf.InitConfig.TOMLFile
 	if !filepath.IsAbs(scriptFolder) {
 		scriptFolder = filepath.ToSlash(filepath.Join(configFolder, scriptFolder))
 	}
 	logger.Info().Msgf("Script Folder: %s", scriptFolder)
 	if !filepath.IsAbs(extensionFolder) {
 		extensionFolder = filepath.ToSlash(filepath.Join(configFolder, extensionFolder))
-	}
-	if !filepath.IsAbs(scriptFolder) {
-		scriptFolder = filepath.ToSlash(filepath.Join(configFolder, scriptFolder))
 	}
 	logger.Info().Msgf("Extension Folder: %s", extensionFolder)
 	if !filepath.IsAbs(tomlPath) {

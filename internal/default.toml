@@ -94,7 +94,7 @@ info = ["ExtensionConfigs",
     "ObjectExtensionConfigs"]
 
 [initconfig]
-configfolder="~/gocfl"
+configfolder=""
 tomlfile="gocfl.toml"
 extensionfolder="extensions"
 scriptfolder="scripts"
