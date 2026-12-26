@@ -3,6 +3,7 @@ package info
 import (
 	"fmt"
 	"runtime/debug"
+	"strings"
 	"time"
 )
 
@@ -29,5 +30,18 @@ func init() {
 			}
 		}
 	}
-	Version = fmt.Sprintf("%s %s (%s) %s", MainVersion, VCSRevision, VCSTime.Format(time.RFC3339), GoVersion)
+	var parts []string
+	if MainVersion != "" {
+		parts = append(parts, MainVersion)
+	}
+	if VCSRevision != "" {
+		parts = append(parts, VCSRevision)
+	}
+	if !VCSTime.IsZero() {
+		parts = append(parts, fmt.Sprintf("(%s)", VCSTime.Format(time.RFC3339)))
+	}
+	if GoVersion != "" {
+		parts = append(parts, GoVersion)
+	}
+	Version = strings.Join(parts, " ")
 }
