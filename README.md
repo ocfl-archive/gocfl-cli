@@ -1,4 +1,22 @@
-# GOCFL
+# GOCFL CLI (DEPRECATED)
+
+> **⚠️ DEPRECATED — This repository is obsolete and no longer maintained.**
+>
+> Development has moved into the [`ocfl-archive/gocfl`](https://github.com/ocfl-archive/gocfl) multi-module repository under [`gocfl-cli/`](https://github.com/ocfl-archive/gocfl/tree/main/gocfl-cli).
+>
+> ### New Installation & Module Path
+>
+> ```bash
+> go install github.com/ocfl-archive/gocfl/gocfl-cli/gocfl@latest
+> ```
+>
+> Replace all imports of `github.com/ocfl-archive/gocfl-cli/...` with:
+>
+> ```text
+> github.com/ocfl-archive/gocfl/gocfl-cli/...
+> ```
+>
+> Please open all new issues and pull requests in [`ocfl-archive/gocfl`](https://github.com/ocfl-archive/gocfl).
 
 Go OCFL implementation.
 

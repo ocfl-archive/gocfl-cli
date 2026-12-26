@@ -1,9 +1,8 @@
-name: goreleaser
+name: goreleaser (deprecated)
 
+# DEPRECATED: Releases are now built from https://github.com/ocfl-archive/gocfl
 on:
-  push:
-    tags:
-      - '*'
+  workflow_dispatch:
 
 permissions:
   contents: write
