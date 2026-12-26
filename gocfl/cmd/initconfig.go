@@ -217,8 +217,29 @@ func applyThumbnailConfig(thumbConf *ext_NNNN_thumbnail.ConfigThumbnail, raw map
 	}
 }
 
+func logAutoconfigNotices(extName string, notices []extension.ConfigNotice, log ocfllogger.OCFLLogger) {
+	if log == nil {
+		return
+	}
+	for _, n := range notices {
+		msg := fmt.Sprintf("[%s] %s", extName, n.String())
+		switch n.Level {
+		case extension.NoticeError:
+			log.Error().Msg(msg)
+		case extension.NoticeWarning:
+			log.Warn().Msg(msg)
+		default:
+			log.Info().Msg(msg)
+		}
+	}
+}
+
 func runExtensionsAutoconfig(target types.MiniConfig, log ocfllogger.OCFLLogger) error {
-	if conf.Indexer != nil && conf.Indexer.Optimize {
+	runIndexerAutoconfig := conf.Indexer != nil && conf.Indexer.Optimize
+	if runIndexerAutoconfig {
+		// Prevent older indexer/v3 releases (e.g. v3.0.52) from running OptimizeConfig inside
+		// InitIndexer before Autoconfig probes services. Safe to remove once indexer is bumped.
+		conf.Indexer.Optimize = false
 		ext_NNNN_indexer.Init(conf.Indexer, false, log)
 	}
 	for reg, err := range extension.GetRegisteredExtensions(log) {
@@ -231,42 +252,50 @@ func runExtensionsAutoconfig(target types.MiniConfig, log ocfllogger.OCFLLogger)
 		}
 		shouldRun := conf.Autoconfig
 		if reg.Name == ext_NNNN_indexer.IndexerName {
-			shouldRun = conf.Indexer != nil && conf.Indexer.Optimize
+			shouldRun = runIndexerAutoconfig
 		}
 		if !shouldRun {
 			continue
 		}
-		vals, err := ac.Autoconfig(log)
+		res, err := ac.Autoconfig(log)
 		if err != nil {
 			return errors.Wrapf(err, "cannot autoconfig extension %s", reg.Name)
 		}
-		if len(vals) == 0 {
+		if res == nil {
+			continue
+		}
+		logAutoconfigNotices(reg.Name, res.Notices, log)
+		if len(res.Values) == 0 {
 			continue
 		}
 		prefix := extensionConfigPrefix(reg.Name)
-		applyExtensionMiniConfig(prefix, vals, target)
+		applyExtensionMiniConfig(prefix, res.Values, target)
 	}
 	return nil
 }
 
 func runExtensionsInitConfig(scriptFolder string, initScripts bool, target types.MiniConfig, log ocfllogger.OCFLLogger) error {
+	runIndexerAutoconfig := conf.Indexer != nil && conf.Indexer.Optimize
 	if conf.Indexer != nil {
+		// Prevent older indexer/v3 releases (e.g. v3.0.52) from running OptimizeConfig inside
+		// InitIndexer before Autoconfig probes services. Safe to remove once indexer is bumped.
+		conf.Indexer.Optimize = false
 		ext_NNNN_indexer.Init(conf.Indexer, false, log)
 	}
 	for reg, err := range extension.GetRegisteredExtensions(log) {
 		if err != nil {
 			return errors.Wrap(err, "cannot get registered extensions")
 		}
-		var vals map[string]string
+		var res *extension.AutoconfigResult
 		if initScripts {
 			if ic, ok := reg.Extension.(extension.InitializableConfig); ok {
-				vals, err = ic.InitConfig(scriptFolder, log)
+				res, err = ic.InitConfig(scriptFolder, log)
 				if err != nil {
 					return errors.Wrapf(err, "cannot init extension %s", reg.Name)
 				}
 			}
 		}
-		if vals == nil {
+		if res == nil {
 			ac, ok := reg.Extension.(extension.Autoconfigurable)
 			if !ok {
 				continue
@@ -274,28 +303,32 @@ func runExtensionsInitConfig(scriptFolder string, initScripts bool, target types
 			shouldRun := conf.Autoconfig
 			switch reg.Name {
 			case ext_NNNN_indexer.IndexerName:
-				shouldRun = conf.Indexer != nil && conf.Indexer.Optimize
+				shouldRun = runIndexerAutoconfig
 			case ext_NNNN_thumbnail.ThumbnailName:
 				shouldRun = conf.Autoconfig || !initScripts
 			}
 			if !shouldRun {
 				continue
 			}
-			vals, err = ac.Autoconfig(log)
+			res, err = ac.Autoconfig(log)
 			if err != nil {
 				return errors.Wrapf(err, "cannot autoconfig extension %s", reg.Name)
 			}
 		}
-		if len(vals) == 0 {
+		if res == nil {
+			continue
+		}
+		logAutoconfigNotices(reg.Name, res.Notices, log)
+		if len(res.Values) == 0 {
 			continue
 		}
 		prefix := extensionConfigPrefix(reg.Name)
-		applyExtensionMiniConfig(prefix, vals, target)
+		applyExtensionMiniConfig(prefix, res.Values, target)
 		if reg.Name == ext_NNNN_thumbnail.ThumbnailName {
 			if conf.Thumbnail == nil {
 				conf.Thumbnail = &ext_NNNN_thumbnail.ConfigThumbnail{}
 			}
-			applyThumbnailConfig(conf.Thumbnail, vals)
+			applyThumbnailConfig(conf.Thumbnail, res.Values)
 		}
 	}
 	return nil
